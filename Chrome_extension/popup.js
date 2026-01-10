@@ -1,0 +1,49 @@
+const statusDiv = document.getElementById("status");
+
+/**
+ * Show status message
+ */
+function showStatus(message, type = 'info') {
+  statusDiv.className = `status ${type}`;
+  statusDiv.innerHTML = message;
+}
+
+/**
+ * Frontend paths for each crew
+ */
+const CREW_FRONTENDS = {
+  customer: "file:///C:/Claude/WAH/customer/frontend/index.html",
+  feedback: "file:///C:/Claude/WAH/feed_back_crew/frontend/index.html",
+  one_last_time: "file:///C:/Claude/WAH/one_last_time/frontend/index.html",
+  samsung: "file:///C:/Claude/WAH/samsung_prism/frontend/index.html",
+  digital_twin: "http://localhost:3000" // React app
+};
+
+/**
+ * Button click handlers
+ */
+document.querySelectorAll(".crew-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const crew = btn.dataset.crew;
+    const frontendPath = CREW_FRONTENDS[crew];
+    
+    if (!frontendPath) {
+      showStatus(`❌ No frontend available for ${crew}`, "error");
+      return;
+    }
+
+    showStatus('<span class="spinner"></span>Opening ' + crew.replace(/_/g, ' ') + '...', "loading");
+    
+    // Open the frontend in a new tab
+    chrome.tabs.create({ url: frontendPath }, (tab) => {
+      if (chrome.runtime.lastError) {
+        showStatus("❌ Error: Enable 'Allow access to file URLs' in extension settings", "error");
+      } else {
+        showStatus("✅ " + crew.replace(/_/g, ' ') + " opened!", "success");
+      }
+    });
+  });
+});
+
+// Initialize status
+showStatus("Ready to launch crews!", "success");

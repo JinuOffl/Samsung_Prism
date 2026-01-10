@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback Intelligence Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+
+    .search-container {
+      max-width: 600px;
+      margin: -30px auto 40px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .search-box {
+      background: rgba(30, 30, 50, 0.95);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .search-input-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    #companyInput {
+      flex: 1;
+      padding: 16px 20px;
+      font-size: 16px;
+      border: 2px solid rgba(102, 126, 234, 0.3);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    #companyInput:focus {
+      outline: none;
+      border-color: #667eea;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    }
+
+    #companyInput::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    button {
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, rgba(30, 30, 50, 0.9) 0%, rgba(40, 40, 70, 0.9) 100%);
+      padding: 30px;
+      border-radius: 16px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .company-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sentiment-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .badge.positive { 
+      background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      color: #fff;
+    }
+    .badge.negative { 
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      color: #fff;
+    }
+    .badge.mixed { 
+      background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+      color: #fff;
+    }
+    .badge.neutral { 
+      background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: rgba(30, 30, 50, 0.6);
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h3::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+    }
+
+    .card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .card li {
+      padding: 12px 0;
+      padding-left: 24px;
+      position: relative;
+      line-height: 1.6;
+      color: #d0d0d0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card li:last-child {
+      border-bottom: none;
+    }
+
+    .card li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .insights-section {
+      margin-top: 40px;
+    }
+
+    .insights-header {
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    details {
+      background: rgba(30, 30, 50, 0.6);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    details:hover {
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    details[open] {
+      background: rgba(40, 40, 70, 0.6);
+    }
+
+    summary {
+      padding: 20px 24px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #fff;
+      user-select: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    summary:hover {
+      background: rgba(102, 126, 234, 0.1);
+    }
+
+    summary::before {
+      content: '▶';
+      color: #667eea;
+      transition: transform 0.3s ease;
+    }
+
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    pre {
+      background: rgba(20, 20, 30, 0.6);
+      padding: 20px;
+      margin: 0 20px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #a0a0a0;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .insight-content {
+      padding: 24px;
+      margin: 16px;
+      background: rgba(20, 20, 35, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .insight-card {
+      background: rgba(40, 40, 60, 0.4);
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border-left: 3px solid #667eea;
+      transition: all 0.3s ease;
+    }
+
+    .insight-card:hover {
+      background: rgba(50, 50, 70, 0.5);
+      border-left-color: #764ba2;
+      transform: translateX(4px);
+    }
+
+    .insight-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .insight-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .insight-title::before {
+      content: '●';
+      font-size: 0.8rem;
+    }
+
+    .insight-text {
+      color: #d0d0d0;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .insight-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0 0;
+    }
+
+    .insight-list li {
+      padding: 8px 0 8px 20px;
+      position: relative;
+      color: #c0c0c0;
+      line-height: 1.5;
+    }
+
+    .insight-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .insight-metric {
+      display: inline-block;
+      background: rgba(102, 126, 234, 0.2);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #8b9dff;
+      margin: 0 4px;
+      font-size: 0.9rem;
+    }
+
+    .insight-section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 20px 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      font-size: 1.2rem;
+      color: #667eea;
+    }
+
+    .spinner {
+      border: 4px solid rgba(102, 126, 234, 0.1);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .empty-state svg {
+      width: 120px;
+      height: 120px;
+      opacity: 0.3;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-input-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎯 Feedback Intelligence Dashboard</h1>
+    <p>AI-powered customer & industry insights</p>
+  </header>
+
+  <div class="search-container">
+    <div class="search-box">
+      <div class="search-input-group">
+        <input id="companyInput" placeholder="Enter company name (e.g. Samsung, Apple, Tesla)" />
+        <button onclick="analyze()">Analyze</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Loading State -->
+    <div id="loadingState" class="hidden">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Analyzing feedback data...</p>
+      </div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div id="summary" class="summary-card hidden">
+      <h2 class="company-title" id="companyName"></h2>
+      <div class="sentiment-container">
+        <span>Overall Sentiment:</span>
+        <span id="sentiment" class="badge"></span>
+      </div>
+    </div>
+
+    <!-- Executive View -->
+    <div class="grid hidden" id="results">
+      <div class="card">
+        <h3>✓ Key Strengths</h3>
+        <ul id="strengths"></ul>
+      </div>
+
+      <div class="card">
+        <h3>⚠ Major Weaknesses</h3>
+        <ul id="weaknesses"></ul>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Reputation Risks</h3>
+        <ul id="risks"></ul>
+      </div>
+
+      <div class="card">
+        <h3>💡 Strategic Recommendations</h3>
+        <ul id="recommendations"></ul>
+      </div>
+    </div>
+
+    <!-- Analyst View -->
+    <div id="tasksSection" class="insights-section hidden">
+      <h2 class="insights-header">📊 Detailed Insights (Analyst View)</h2>
+
+      <details>
+        <summary>User Feedback Intelligence</summary>
+        <div id="userFeedback" class="insight-content"></div>
+      </details>
+
+      <details>
+        <summary>Industry & Market Perception</summary>
+        <div id="industryFeedback" class="insight-content"></div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    async function analyze() {
+      const company = document.getElementById("companyInput").value.trim();
+
+      if (!company) {
+        alert("Please enter a company name");
+        return;
+      }
+
+      // Show loading state
+      document.getElementById("loadingState").classList.remove("hidden");
+      document.getElementById("summary").classList.add("hidden");
+      document.getElementById("results").classList.add("hidden");
+      document.getElementById("tasksSection").classList.add("hidden");
+
+      try {
+        const response = await fetch("http://127.0.0.1:8002/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ company_name: company })
+        });
+
+        if (!response.ok) {
+          throw new Error("API error");
+        }
+
+        const data = await response.json();
+
+        // Hide loading
+        document.getElementById("loadingState").classList.add("hidden");
+
+        renderDashboard(data.final_result);
+        renderTasks(data.tasks);
+
+      } catch (err) {
+        document.getElementById("loadingState").classList.add("hidden");
+        alert("Failed to fetch data. Ensure backend is running on http://127.0.0.1:8002");
+        console.error(err);
+      }
+    }
+
+    function renderDashboard(result) {
+      document.getElementById("summary").classList.remove("hidden");
+      document.getElementById("results").classList.remove("hidden");
+
+      document.getElementById("companyName").textContent = result.company.toUpperCase();
+
+      const sentiment = document.getElementById("sentiment");
+      sentiment.textContent = result.overall_sentiment;
+      sentiment.className = `badge ${result.overall_sentiment.toLowerCase()}`;
+
+      fillList("strengths", result.key_strengths);
+      fillList("weaknesses", result.major_weaknesses);
+      fillList("risks", result.reputation_risks);
+      fillList("recommendations", result.strategic_recommendations);
+    }
+
+    function renderTasks(tasks) {
+      document.getElementById("tasksSection").classList.remove("hidden");
+
+      const userTask = tasks.find(t => t.task_name === "collect_user_feedback");
+      const industryTask = tasks.find(t => t.task_name === "analyze_industry_feedback");
+
+      if (userTask) {
+        try {
+          const parsed = JSON.parse(userTask.output);
+          document.getElementById("userFeedback").innerHTML = formatInsightData(parsed);
+        } catch {
+          document.getElementById("userFeedback").innerHTML = `<div class="insight-text">${userTask.output}</div>`;
+        }
+      }
+
+      if (industryTask) {
+        try {
+          const parsed = JSON.parse(industryTask.output);
+          document.getElementById("industryFeedback").innerHTML = formatInsightData(parsed);
+        } catch {
+          document.getElementById("industryFeedback").innerHTML = `<div class="insight-text">${industryTask.output}</div>`;
+        }
+      }
+    }
+
+    function formatInsightData(data) {
+      let html = '';
+
+      // Handle different data structures
+      if (typeof data === 'string') {
+        return `<div class="insight-card"><div class="insight-text">${data}</div></div>`;
+      }
+
+      // Iterate through object properties
+      for (const [key, value] of Object.entries(data)) {
+        html += `<div class="insight-card">`;
+        html += `<div class="insight-title">${formatKey(key)}</div>`;
+
+        if (Array.isArray(value)) {
+          if (value.length > 0) {
+            html += `<ul class="insight-list">`;
+            value.forEach(item => {
+              if (typeof item === 'object') {
+                html += `<li>${JSON.stringify(item)}</li>`;
+              } else {
+                html += `<li>${item}</li>`;
+              }
+            });
+            html += `</ul>`;
+          } else {
+            html += `<div class="insight-text" style="opacity: 0.6;">No data available</div>`;
+          }
+        } else if (typeof value === 'object' && value !== null) {
+          html += formatNestedObject(value);
+        } else {
+          html += `<div class="insight-text">${value}</div>`;
+        }
+
+        html += `</div>`;
+      }
+
+      return html || '<div class="insight-text" style="opacity: 0.6;">No insights available</div>';
+    }
+
+    function formatNestedObject(obj) {
+      let html = '<div style="margin-left: 12px;">';
+      for (const [key, value] of Object.entries(obj)) {
+        html += `<div style="margin: 8px 0;">`;
+        html += `<span style="color: #8b9dff; font-weight: 600;">${formatKey(key)}:</span> `;
+        
+        if (Array.isArray(value)) {
+          html += `<ul class="insight-list" style="margin-top: 4px;">`;
+          value.forEach(item => html += `<li>${item}</li>`);
+          html += `</ul>`;
+        } else if (typeof value === 'object' && value !== null) {
+          html += formatNestedObject(value);
+        } else {
+          html += `<span class="insight-text">${value}</span>`;
+        }
+        html += `</div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function formatKey(key) {
+      return key
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function fillList(id, items) {
+      const ul = document.getElementById(id);
+      ul.innerHTML = "";
+
+      if (!items || items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No data available";
+        li.style.opacity = "0.5";
+        ul.appendChild(li);
+        return;
+      }
+
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+    }
+
+    // Allow Enter key to trigger analysis
+    document.getElementById("companyInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        analyze();
+      }
+    });
+  </script>
+</body>
+</html>

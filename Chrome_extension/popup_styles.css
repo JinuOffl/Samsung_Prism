@@ -1,0 +1,169 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    width: 380px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+}
+
+.container {
+    padding: 0;
+}
+
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.header h2 {
+    font-size: 1.6em;
+    margin-bottom: 8px;
+    color: #fff;
+}
+
+.header p {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.crew-buttons {
+    padding: 20px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.crew-btn {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.3s;
+    color: #fff;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+}
+
+.crew-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.crew-btn:hover::before {
+    left: 100%;
+}
+
+.crew-btn .icon {
+    font-size: 1.8em;
+}
+
+.crew-btn .label {
+    flex: 1;
+}
+
+.crew-btn:hover {
+    transform: translateX(5px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.crew-btn:active {
+    transform: scale(0.98);
+}
+
+.crew-btn.customer {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.crew-btn.digital {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.crew-btn.feedback {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.crew-btn.wargame {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.crew-btn.samsung {
+    background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+}
+
+.status {
+    padding: 15px 20px;
+    min-height: 50px;
+    font-size: 0.9em;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status.success {
+    color: #4ade80;
+}
+
+.status.error {
+    color: #f87171;
+}
+
+.status.loading {
+    color: #fbbf24;
+}
+
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}

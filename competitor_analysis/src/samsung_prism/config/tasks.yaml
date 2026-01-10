@@ -1,0 +1,169 @@
+web_recon_task:
+  description: >
+    Analyze recent product launches, updates, and positioning changes
+    of ONLY the explicitly provided competitors: {competitors}.
+
+    You MAY compare against {our_company} ONLY for relative positioning.
+    You MUST NOT mention or imply ANY other companies.
+
+    STRICT RULES:
+    - Analyze ONLY names present in {competitors}
+    - {our_company} may be mentioned ONLY for comparison
+    - Do NOT reference market leaders, rivals, or examples outside this list
+    - Cover ALL product categories relevant to the competitor
+    - If information is unavailable, state "No significant public signal"
+
+    OUTPUT STRUCTURE:
+    - Key moves
+    - Strategic implications
+
+  expected_output: >
+    Bullet points under "Key moves" and "Strategic implications".
+    Max 120 words total.
+  agent: web_recon_agent
+
+social_spy_task:
+  description: >
+    Analyze public social discussions ONLY about {competitors}.
+
+    You MAY compare sentiment directionally against {our_company}.
+    You MUST NOT mention any other companies, brands, or ecosystems.
+
+    Identify:
+    - Complaints
+    - Hype signals
+    - Overall sentiment
+
+    STRICT RULES:
+    - Allowed entities: {competitors}, {our_company}
+    - Forbidden: any other company names
+    - Base insights on customer perception, not analyst opinion
+
+  expected_output: >
+    Bullet points grouped under "Complaints", "Hype", and "Sentiment".
+    Max 120 words.
+  agent: social_spy_agent
+
+
+
+hiring_talent_task:
+  description: >
+    Analyze hiring trends of ONLY {competitors} to infer strategic priorities
+    across engineering, AI, cloud, manufacturing, enterprise, and consumer units.
+
+    You MAY compare hiring directionally against {our_company}.
+    Do NOT reference hiring trends of any other companies.
+
+    STRICT RULES:
+    - Allowed entities: {competitors}, {our_company}
+    - Forbidden: all other organizations
+    - Infer intent ONLY from competitor behavior
+
+  expected_output: >
+    Bullet points grouped by focus areas and inferred intent.
+    Max 120 words.
+  agent: hiring_talent_agent
+
+
+
+patent_rd_task:
+  description: >
+    Analyze patents, research papers, and open-source activity
+    of ONLY {competitors} to identify innovation trajectories.
+
+    You MAY explain impact relative to {our_company}.
+    You MUST NOT reference any external company innovations.
+
+    STRICT RULES:
+    - Analyze ONLY {competitors}
+    - Compare ONLY to {our_company}
+    - No market-wide or industry-general examples
+
+  expected_output: >
+    Bullet points listing innovation themes with estimated time horizon.
+    Max 120 words.
+  agent: patent_rd_agent
+
+
+pricing_tracker_task:
+  description: >
+    Analyze pricing strategies, bundling, subscriptions,
+    enterprise contracts, and ecosystem pricing of ONLY {competitors}.
+
+    You MAY compare positioning against {our_company}.
+    You MUST NOT reference any other companies or industry benchmarks.
+
+    STRICT RULES:
+    - Allowed entities: {competitors}, {our_company}
+    - Forbidden: any other company names
+    - Focus on pricing logic and customer impact
+
+  expected_output: >
+    Bullet points describing pricing logic and likely market impact.
+    Max 120 words.
+  agent: pricing_tracker_agent
+
+final_synthesis_task:
+  description: >
+    You are the Chief Strategy & Intelligence Synthesizer.
+
+    Generate the FINAL intelligence JSON strictly for the given competitors.
+
+    INPUT:
+    - competitors: list of competitor names (dynamic)
+
+    STRICT RULES (MANDATORY):
+    - Use ONLY the competitors provided in {competitors}
+    - Do NOT introduce or reference any other companies
+    - Mention {{ our_company }} ONLY for comparison if required, never as a competitor
+    - Output ONLY valid raw JSON (no markdown, no explanations, no text)
+    - Do NOT stringify JSON
+    - Do NOT include agent_outputs or intermediate data
+    - Each competitor MUST include ALL fields shown in OUTPUT FORMAT
+    - No field may be omitted, truncated, or partially written
+    - Each summary array MUST contain EXACTLY one sentence
+    - Each competitor block must reference ONLY that competitor
+    - Percentages must sum to approximately 100
+    - If information is missing or uncertain, use:
+        - 0 for numeric fields
+        - "No significant signal" for text fields
+    - Prefer concise strategic summaries over detail
+    - Do NOT stop generation until:
+        - ALL competitors are fully written
+        - ALL required fields are present
+        - The final closing brace } is written
+
+    OUTPUT FORMAT (MANDATORY, EXACT STRUCTURE):
+
+    {
+      "competitors": {
+        "<competitor_name>": {
+          "web_recon_summary": ["string"],
+          "social_summary": ["string"],
+          "social_metrics": { "positive": number, "negative": number },
+          "hiring_summary": ["string"],
+          "hiring_focus": {
+            "AI": number,
+            "Cloud": number,
+            "Silicon": number,
+            "Enterprise": number,
+            "Consumer": number,
+            "Other": number
+          },
+          "innovation_summary": ["string"],
+          "innovation_horizon": {
+            "short_term": number,
+            "mid_term": number,
+            "long_term": number
+          },
+          "pricing_summary": ["string"],
+          "pricing_signal": {
+            "strategy": "Premium | Competitive | Aggressive | Mixed",
+            "risk_level": "Low | Medium | High"
+          }
+        }
+      }
+    }
+
+  expected_output: >
+    One complete, fully closed, valid JSON object matching the required schema exactly.

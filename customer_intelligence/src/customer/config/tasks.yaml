@@ -1,0 +1,101 @@
+collect_reviews:
+  description: >
+    Collect real customer reviews for competitors: {competitors}.
+    Search G2, Trustpilot, App Store, Play Store, Reddit and forums.
+
+    Return ONLY valid JSON in this exact structure:
+
+    {{
+      "competitors": {{
+        "{competitors}": {{
+          "good_reviews": [
+            {{ "text": "string", "source": "string" }}
+          ],
+          "bad_reviews": [
+            {{ "text": "string", "source": "string" }}
+          ],
+          "sources": {{
+            "g2": [{{ "text": "string", "rating": null }}],
+            "trustpilot": [{{ "text": "string", "rating": null }}],
+            "app_store": [{{ "text": "string", "rating": null }}],
+            "play_store": [{{ "text": "string", "rating": null }}],
+            "reddit": [{{ "text": "string", "subreddit": null }}],
+            "forums": [{{ "text": "string", "site": null }}]
+          }}
+        }}
+      }}
+    }}
+  expected_output: >
+    JSON object containing reviews grouped by competitor and platform.
+  agent: review_miner
+
+
+detect_churn:
+  description: >
+    Identify why customers leave competitors: {competitors}.
+
+    Return ONLY valid JSON:
+
+    {{
+      "competitors": {{
+        "{competitors}": {{
+          "churn_drivers": [
+            {{
+              "reason": "string",
+              "frequency": "High | Medium | Low",
+              "quotes": ["string"]
+            }}
+          ]
+        }}
+      }}
+    }}
+  expected_output: >
+    JSON object listing churn drivers with frequency and customer quotes.
+  agent: churn_detector
+
+
+find_feature_gaps:
+  description: >
+    Find missing or requested features for competitors: {competitors}.
+
+    Return ONLY valid JSON:
+
+    {{
+      "competitors": {{
+        "{competitors}": {{
+          "feature_gaps": [
+            {{
+              "feature": "string",
+              "frequency": "High | Medium | Low",
+              "urgency": "High | Medium | Low",
+              "evidence": ["string"]
+            }}
+          ]
+        }}
+      }}
+    }}
+  expected_output: >
+    JSON object listing ranked feature gaps with urgency and evidence.
+  agent: feature_gap_miner
+
+
+analyze_sentiment:
+  description: >
+    Analyze sentiment for competitors: {competitors}.
+
+    Return ONLY valid JSON:
+
+    {{
+      "competitors": {{
+        "{competitors}": {{
+          "love": {{ "count": 0, "quotes": [] }},
+          "hate": {{ "count": 0, "quotes": [] }},
+          "neutral": {{ "count": 0, "quotes": [] }},
+          "frustration": {{ "count": 0, "quotes": [] }},
+          "summary": "string"
+        }}
+      }}
+    }}
+  expected_output: >
+    JSON object containing sentiment counts, quotes and a summary.
+  agent: sentiment_analyzer

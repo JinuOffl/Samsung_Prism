@@ -1,0 +1,105 @@
+collect_user_feedback:
+  description: >
+    Find real user feedback about {{ company_name }}.
+
+    Use Serper Search EXACTLY 2 times.
+    Search 1: {{ company_name }} customer reviews
+    Search 2: {{ company_name }} complaints
+
+    After 2 searches, STOP searching.
+
+    Extract ONLY concrete user signals.
+    Avoid generic terms such as:
+    trust, outstanding experience, good service, strong brand.
+
+    If generic terms appear in sources, they MUST be tied to
+    a specific product line, service channel, region, or incident.
+
+    Output MUST be valid JSON only.
+    Do NOT include markdown, explanations, headings, or extra text.
+
+    Required JSON format:
+    {
+      "positive_themes": ["string"],
+      "negative_themes": ["string"],
+      "common_complaints": ["string"],
+      "repeated_praise": ["string"],
+      "signal_strength": "weak | moderate | strong",
+      "confidence_note": "string"
+    }
+
+  expected_output: >
+    Strict JSON object containing user feedback intelligence.
+
+  agent: feedback_collector
+
+
+analyze_industry_feedback:
+  description: >
+    Find industry and analyst perception of {{ company_name }}.
+
+    Use Serper Search EXACTLY 2 times.
+    Search 1: {{ company_name }} industry analysis
+    Search 2: {{ company_name }} market positioning
+
+    After 2 searches, STOP searching.
+
+    Extract ONLY concrete industry signals.
+    Avoid generic or marketing language unless backed by evidence.
+
+    Output MUST be valid JSON only.
+    Do NOT include markdown, explanations, headings, or extra text.
+
+    Required JSON format:
+    {
+      "industry_strengths": ["string"],
+      "industry_weaknesses": ["string"],
+      "market_positioning": "string",
+      "analyst_sentiment": "positive | neutral | mixed | negative",
+      "signal_strength": "weak | moderate | strong",
+      "confidence_note": "string"
+    }
+
+  expected_output: >
+    Strict JSON object containing industry feedback intelligence.
+
+  agent: industry_analyst
+
+
+synthesize_final_insights:
+  description: >
+    Combine outputs from collect_user_feedback and analyze_industry_feedback.
+
+    Produce executive-level, actionable intelligence for the SAME company
+    provided in the input variable {{ company_name }}.
+
+    The value of "company" MUST EXACTLY MATCH {{ company_name }}.
+    You are NOT allowed to invent, substitute, or rename the company.
+    If uncertain, repeat {{ company_name }} verbatim.
+
+    Do NOT use placeholder or example company names such as:
+    Acme Corporation, Example Inc, Sample Company, Test Corp.
+
+    If BOTH signal_strength values are "weak",
+    limit recommendations to monitoring, validation, or data-collection actions.
+
+    Avoid repetition, filler language, and abstraction.
+    No markdown.
+    No paragraphs.
+
+    Output MUST be valid JSON only.
+
+    Required JSON format:
+    {
+      "company": "{{ company_name }}",
+      "key_strengths": ["string"],
+      "major_weaknesses": ["string"],
+      "reputation_risks": ["string"],
+      "strategic_recommendations": ["string"],
+      "overall_sentiment": "positive | neutral | mixed | negative"
+    }
+
+  expected_output: >
+    Strict JSON object containing final synthesized intelligence.
+
+  agent: insight_synthesizer

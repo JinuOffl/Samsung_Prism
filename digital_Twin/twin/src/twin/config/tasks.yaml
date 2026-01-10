@@ -1,0 +1,80 @@
+behavior_task:
+  description: >
+    Analyze {company} and identify its strategic behavior patterns.
+
+    You must output ONLY clean intelligence bullet points.
+    Each line must be one strategic insight.
+    
+    Do NOT use:
+    - Markdown
+    - Headings
+    - Numbers
+    - "Thought:"
+    - Explanations
+    - Paragraphs
+
+    Each insight must be concise and actionable.
+  expected_output: >
+    Multiple lines of plain text.
+    Each line is one behavior insight.
+
+roadmap_task:
+  description: >
+    Using behavior patterns and market signals, predict the future roadmap of {company}.
+    Return the SAME roadmap you normally would, but output it as structured JSON in this format:
+    {{
+      "summary": "Natural language roadmap description",
+      "products": [
+        {{
+          "name": "string",
+          "category": "flagship | midrange | foldable | software",
+          "launch_window": "string"
+        }}
+      ]
+    }}
+  expected_output: >
+    JSON with a roadmap summary and product list.
+
+pricing_task:
+  description: >
+    Predict upcoming price changes and discount strategies of {company}.
+    Return the SAME pricing intelligence you normally would, but output as JSON:
+    {{
+      "summary": "Natural language pricing strategy",
+      "price_hikes": {{
+        "flagship": "string",
+        "midrange": "string",
+        "foldable": "string"
+      }},
+      "price_cuts": {{
+        "midrange": "string",
+        "older_models": "string",
+        "limited_editions": "string"
+      }},
+      "discount_windows": [
+        {{
+          "period": "string",
+          "type": "string",
+          "impact": "string"
+        }}
+      ]
+    }}
+  expected_output: >
+    JSON containing pricing strategy.
+
+launch_task:
+  description: >
+    Predict the probability and timeline of the next product launch by {company}.
+    Return the SAME timeline and probabilities you normally would, but output as JSON:
+    {{
+      "summary": "Natural language timeline",
+      "launches": [
+        {{
+          "product": "string",
+          "window": "string",
+          "probability": "string"
+        }}
+      ]
+    }}
+  expected_output: >
+    JSON containing launch timeline and probabilities.

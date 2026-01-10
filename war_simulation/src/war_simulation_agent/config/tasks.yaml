@@ -1,0 +1,100 @@
+# WAR SIMULATION CREW — TASKS
+# Core strategic simulation tasks
+
+# War Simulation Tasks
+simulate_competitive_moves:
+  description: >
+    Simulate competitive moves using game theory.
+
+    Return ONLY valid JSON in the following structure.
+    Do not include markdown, explanations, or extra text.
+
+    {
+      "competitor_move": {
+        "type": "pricing | feature | marketing | ecosystem",
+        "summary": "string"
+      },
+      "samsung_responses": [
+        {
+          "option": "string",
+          "description": "string"
+        }
+      ],
+      "likely_counter_moves": [
+        {
+          "competitor": "string",
+          "action": "string"
+        }
+      ],
+      "game_theory_analysis": {
+        "dominant_strategy": "string",
+        "nash_equilibrium": "string"
+      },
+      "timing": {
+        "strategy": "first-mover | fast-follower",
+        "window": "string"
+      },
+      "confidence_score": 0.0
+    }
+  expected_output: >
+    Structured JSON describing competitive simulation and equilibrium.
+  agent: game_theory_agent
+
+
+analyze_market_impact:
+  description: >
+    Analyze Samsung market impact for the competitive scenario.
+
+    Return ONLY valid JSON.
+
+    {
+      "recommended_action": "string",
+      "revenue_impact": {
+        "short_term": {
+          "range_inr": "string",
+          "percentage": "string"
+        },
+        "medium_term": {
+          "range_inr": "string",
+          "percentage": "string"
+        }
+      },
+      "adoption_impact": {
+        "flagship": "increase | decrease | neutral",
+        "midrange": "increase | decrease | neutral"
+      },
+      "market_share_shift": {
+        "premium": "string",
+        "midrange": "string"
+      },
+      "impact_timeline": ["30 days", "60 days", "90 days", "1 year"],
+      "risk_level": "High | Medium | Low"
+    }
+  expected_output: >
+    JSON describing quantified Samsung market impact.
+  agent: market_impact_agent
+
+
+risk_assessment:
+  description: >
+    Perform a competitive risk assessment.
+
+    Return ONLY valid JSON.
+
+    {
+      "top_risks": [
+        {
+          "risk": "string",
+          "severity": "High | Medium | Low",
+          "probability": 0.0,
+          "business_impact": "string",
+          "early_warnings": ["string"],
+          "mitigation": "string"
+        }
+      ],
+      "overall_risk_posture": "High | Medium | Low",
+      "strategic_recommendations": ["string"]
+    }
+  expected_output: >
+    JSON risk matrix with mitigations and posture.
+  agent: risk_analyzer
