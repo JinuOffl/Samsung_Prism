@@ -12,10 +12,10 @@ function showStatus(message, type = 'info') {
  * Frontend paths for each crew
  */
 const CREW_FRONTENDS = {
-  customer: "file:///C:/Claude/WAH/customer/frontend/index.html",
-  feedback: "file:///C:/Claude/WAH/feed_back_crew/frontend/index.html",
-  one_last_time: "file:///C:/Claude/WAH/one_last_time/frontend/index.html",
-  samsung: "file:///C:/Claude/WAH/samsung_prism/frontend/index.html",
+  customer: "file:///C:/Claude/WAH/customer_intelligence/frontend/index.html",
+  feedback: "file:///C:/Claude/WAH/self_feedback/frontend/index.html",
+  one_last_time: "file:///C:/Claude/WAH/war_simulation/frontend/index.html",
+  samsung: "file:///C:/Claude/WAH/competitor_analysis/frontend/index.html",
   digital_twin: "http://localhost:3000" // React app
 };
 

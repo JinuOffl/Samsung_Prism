@@ -8,7 +8,7 @@ A comprehensive guide for setting up and running the Samsung-final multi-service
 
 ## Demo Video
 
-📹 **Watch the project demo:** [Google Drive Demo Video](https://drive.google.com/drive/folders/1UHpucJ-Mwp4BdEAOETkDS2R6bQ7u1jiA?usp=sharing)
+📹 **Watch the demo video and documentations are present here:** [Google Drive Demo Video](https://drive.google.com/drive/folders/1UHpucJ-Mwp4BdEAOETkDS2R6bQ7u1jiA?usp=sharing)
 
 ## Prerequisites
 
@@ -106,7 +106,7 @@ WAH/
 │   ├── knowledge/
 │   ├── src/
 │   └── .env          ← Place .env file here
-├── one_last_time/
+├── war_simulation/
 │   ├── frontend/
 │   ├── knowledge/
 │   ├── src/
@@ -183,7 +183,7 @@ SERPER_API_KEY=your_serper_api_key_here
 
 ### 4. war_simulation Environment
 
-**Location:** `one_last_time/.env`
+**Location:** `war_simulation/.env`
 
 ```env
 MODEL=groq/llama-3.1-8b-instant
@@ -191,7 +191,7 @@ GROQ_API_KEY=your_groq_api_key_here
 ```
 
 **How to place:**
-- Navigate to the `one_last_time/` folder (same level as `frontend/`, `knowledge/`, and `src/`)
+- Navigate to the `war_simulation/` folder (same level as `frontend/`, `knowledge/`, and `src/`)
 - Create a new file named `.env`
 - Copy and paste the above content
 - Replace `your_groq_api_key_here` with your actual API key
@@ -264,7 +264,7 @@ uvicorn new_crew.backend.app:app --port 8002
 
 #### Service 4: war_simulation (Port 8003)
 ```bash
-cd one_last_time/src
+cd war_simulation/src
 uvicorn backend.app:app --reload --port 8003
 ```
 

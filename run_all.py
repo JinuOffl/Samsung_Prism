@@ -7,7 +7,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 services = [
     {
         "name": "Customer",
-        "cwd": os.path.join(BASE_DIR, "customer", "src"),
+        "cwd": os.path.join(BASE_DIR, "customer_intelligence", "src"),
         "cmd": [
             sys.executable, "-m", "uvicorn",
             "customer.backend.app:app",
@@ -25,7 +25,7 @@ services = [
     },
     {
         "name": "Feedback Crew",
-        "cwd": os.path.join(BASE_DIR, "feed_back_crew", "src"),
+        "cwd": os.path.join(BASE_DIR, "self_feedback", "src"),
         "cmd": [
             sys.executable, "-m", "uvicorn",
             "new_crew.backend.app:app",
@@ -34,7 +34,7 @@ services = [
     },
     {
         "name": "One Last Time",
-        "cwd": os.path.join(BASE_DIR, "one_last_time", "src"),
+        "cwd": os.path.join(BASE_DIR, "war_simulation", "src"),
         "cmd": [
             sys.executable, "-m", "uvicorn",
             "backend.app:app",
@@ -43,7 +43,7 @@ services = [
     },
     {
         "name": "Samsung Prism",
-        "cwd": os.path.join(BASE_DIR, "samsung_prism", "src"),
+        "cwd": os.path.join(BASE_DIR, "competitor_analysis", "src"),
         "cmd": [
             sys.executable, "-m", "uvicorn",
             "samsung_prism.backend.app:app",

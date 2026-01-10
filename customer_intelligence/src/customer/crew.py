@@ -18,7 +18,7 @@ llm = LLM(
     api_key=os.getenv("GROQ_API_KEY"),
     model=os.getenv("MODEL"),
     temperature=0.3,
-    max_tokens=300 # 🔥 TOKEN CAP (VERY IMPORTANT)
+    max_tokens=2000  # 🔥 INCREASED FROM 300 TO 2000 - Critical fix!
 )
 
 agents = {
