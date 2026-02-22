@@ -26,14 +26,14 @@ document.querySelectorAll(".crew-btn").forEach(btn => {
   btn.addEventListener("click", async () => {
     const crew = btn.dataset.crew;
     const frontendPath = CREW_FRONTENDS[crew];
-    
+
     if (!frontendPath) {
       showStatus(`❌ No frontend available for ${crew}`, "error");
       return;
     }
 
     showStatus('<span class="spinner"></span>Opening ' + crew.replace(/_/g, ' ') + '...', "loading");
-    
+
     // Open the frontend in a new tab
     chrome.tabs.create({ url: frontendPath }, (tab) => {
       if (chrome.runtime.lastError) {
