@@ -474,6 +474,79 @@
         flex-direction: column;
       }
     }
+    .source-link-icon {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+    }
+
+    .source-btn {
+      background: rgba(102, 126, 234, 0.15);
+      border: 1px solid rgba(102, 126, 234, 0.4);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #8b9dff;
+      line-height: 1;
+      transition: background 0.2s;
+    }
+
+    .source-btn:hover {
+      background: rgba(102, 126, 234, 0.3);
+    }
+
+    .source-tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 0;
+      min-width: 200px;
+      max-width: 320px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: rgba(15, 15, 30, 0.97);
+      border: 1px solid rgba(102, 126, 234, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      z-index: 200;
+    }
+
+    .source-tooltip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8b9dff;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .source-tooltip ul {
+      margin: 0;
+      padding-left: 16px;
+      list-style: disc;
+    }
+
+    .source-tooltip li {
+      margin-bottom: 5px;
+      font-size: 12px;
+      border-bottom: none;
+      padding: 0;
+    }
+
+    .source-tooltip li::before {
+      display: none;
+    }
+
+    .source-tooltip a {
+      color: #7ba7f7;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .source-tooltip a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -550,6 +623,45 @@
   </div>
 
   <script>
+    // Global storage for sources returned from API
+    let sourcesData = {};
+
+    // Reusable source link icon creator
+    function createSourceIcon(cardKey, sources) {
+      if (!sources || sources.length === 0) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'source-link-icon';
+
+      const btn = document.createElement('button');
+      btn.className = 'source-btn';
+      btn.title = 'View data sources';
+      btn.textContent = '🔗';
+
+      let tip = null;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (tip) {
+          tip.remove();
+          tip = null;
+          return;
+        }
+        tip = document.createElement('div');
+        tip.className = 'source-tooltip';
+        tip.innerHTML = `<div class="source-tooltip-title">📎 Data sources</div>
+          <ul>${sources.map(s =>
+            `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a></li>`
+          ).join('')}</ul>`;
+        wrap.appendChild(tip);
+      });
+
+      document.addEventListener('click', () => {
+        if (tip) { tip.remove(); tip = null; }
+      });
+
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
     async function analyze() {
       const company = document.getElementById("companyInput").value.trim();
 
@@ -576,6 +688,9 @@
         }
 
         const data = await response.json();
+
+        // Store sources globally
+        sourcesData = data.sources_by_card || {};
 
         // Hide loading
         document.getElementById("loadingState").classList.add("hidden");
@@ -604,6 +719,23 @@
       fillList("weaknesses", result.major_weaknesses);
       fillList("risks", result.reputation_risks);
       fillList("recommendations", result.strategic_recommendations);
+
+      // Attach source icons to each card
+      const cardIconMap = [
+        ["strengths", "user_feedback"],
+        ["weaknesses", "industry"],
+        ["risks", "industry"],
+        ["recommendations", "strategic"],
+      ];
+      cardIconMap.forEach(([listId, sourceKey]) => {
+        const card = document.getElementById(listId)?.closest('.card');
+        if (card) {
+          // Remove existing icon if re-rendering
+          card.querySelector('.source-link-icon')?.remove();
+          const icon = createSourceIcon(sourceKey, sourcesData[sourceKey]);
+          if (icon) card.appendChild(icon);
+        }
+      });
     }
 
     function renderTasks(tasks) {

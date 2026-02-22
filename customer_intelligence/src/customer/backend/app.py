@@ -7,8 +7,43 @@ from pydantic import BaseModel
 from typing import List, Dict, Any
 import json
 import re
+import os
+import requests
 
 from customer.crew import build_customer_crew
+
+
+# -------------------------
+# Serper helper (raw HTTP – for source links only)
+# -------------------------
+def serper_raw_search(query: str, num: int = 5) -> dict:
+    api_key = os.getenv("SERPER_API_KEY")
+    if not api_key:
+        return {}
+    try:
+        resp = requests.post(
+            "https://google.serper.dev/search",
+            headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
+            json={"q": query, "num": num},
+            timeout=15,
+        )
+        return resp.json()
+    except Exception:
+        return {}
+
+
+def extract_sources(serper_resp: dict) -> List[Dict[str, str]]:
+    sources = []
+    organic = serper_resp.get("organic") or serper_resp.get("results") or []
+    for item in organic:
+        url = item.get("link") or item.get("url") or ""
+        if url:
+            sources.append({
+                "title": (item.get("title") or "Source")[:80],
+                "url": url,
+            })
+    return sources
+
 
 app = FastAPI(title="Customer Intelligence API", version="1.0")
 
@@ -164,10 +199,27 @@ def run_customer(req: CustomerRequest):
         
         final_decision["competitors"][competitor] = {"summary": summary}
         
+        # Build sources_by_card for this competitor
+        sources_by_card = {
+            "reviews": extract_sources(serper_raw_search(
+                f"{competitor} customer reviews complaints reddit"
+            )),
+            "churn": extract_sources(serper_raw_search(
+                f"{competitor} why customers leave switch brand"
+            )),
+            "features": extract_sources(serper_raw_search(
+                f"{competitor} missing features product issues"
+            )),
+            "sentiment": extract_sources(serper_raw_search(
+                f"{competitor} user satisfaction trustpilot ratings"
+            )),
+        }
+
         # Store results
         results[competitor] = {
             "final_decision": final_decision,
-            "agents": agents_output
+            "agents": agents_output,
+            "sources_by_card": sources_by_card,
         }
         
         print(f"\n✅ Completed processing for {competitor}")

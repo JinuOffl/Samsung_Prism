@@ -459,3 +459,4 @@ For issues, questions, or contributions:
 **Node.js Required:** Latest LTS version recommended  
 **Supported Browsers:** Chrome, Edge (Chromium-based)
 
+

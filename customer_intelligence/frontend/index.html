@@ -1,427 +1,546 @@
-<!DOCTYPE html> 
-<html> 
-<head> 
-  <title>Customer Intelligence OS</title> 
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Customer Intelligence OS</title>
   <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-body {
-  background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
-  color: #e2e8f0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
-  min-height: 100vh;
-  position: relative;
-}
+    body {
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      min-height: 100vh;
+      position: relative;
+    }
 
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
-  pointer-events: none;
-}
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
 
-.app {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 60px 40px;
-  position: relative;
-  z-index: 1;
-}
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      position: relative;
+      z-index: 1;
+    }
 
-header {
-  text-align: center;
-  margin-bottom: 50px;
-  animation: fadeInDown 0.6s ease;
-}
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: fadeInDown 0.6s ease;
+    }
 
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
 
-header h1 {
-  font-size: 3rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 12px;
-  letter-spacing: -0.02em;
-}
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-header p {
-  font-size: 1.15rem;
-  color: #94a3b8;
-  font-weight: 400;
-}
+    header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
 
-.controls {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  max-width: 900px;
-  margin: 0 auto 40px;
-  animation: fadeInUp 0.6s ease 0.2s backwards;
-}
+    header p {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      font-weight: 400;
+    }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      max-width: 900px;
+      margin: 0 auto 40px;
+      animation: fadeInUp 0.6s ease 0.2s backwards;
+    }
 
-input {
-  padding: 14px 18px;
-  width: 280px;
-  border-radius: 12px;
-  border: 2px solid #1e293b;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(10px);
-  color: #e2e8f0;
-  font-size: 15px;
-  transition: all 0.3s ease;
-  outline: none;
-}
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
 
-input::placeholder {
-  color: #64748b;
-}
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-input:focus {
-  border-color: #6366f1;
-  background: rgba(15, 23, 42, 0.8);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
-}
+    input {
+      padding: 14px 18px;
+      width: 280px;
+      border-radius: 12px;
+      border: 2px solid #1e293b;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
 
-button {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  color: white;
-  border: none;
-  padding: 14px 32px;
-  border-radius: 12px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-}
+    input::placeholder {
+      color: #64748b;
+    }
 
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
-}
+    input:focus {
+      border-color: #6366f1;
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
 
-button:active {
-  transform: translateY(0);
-}
+    button {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
 
-#status {
-  text-align: center;
-  color: #3b82f6;
-  font-size: 15px;
-  font-weight: 500;
-  min-height: 24px;
-  animation: pulse 2s ease-in-out infinite;
-}
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+    }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
+    button:active {
+      transform: translateY(0);
+    }
 
-#dashboard {
-  margin-top: 60px;
-  display: grid;
-  gap: 30px;
-}
+    #status {
+      text-align: center;
+      color: #3b82f6;
+      font-size: 15px;
+      font-weight: 500;
+      min-height: 24px;
+      animation: pulse 2s ease-in-out infinite;
+    }
 
-.competitor {
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  padding: 32px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.6) 0%, rgba(30, 41, 59, 0.4) 100%);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
-  animation: fadeInUp 0.5s ease backwards;
-}
+    @keyframes pulse {
 
-.competitor:hover {
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
-  transform: translateY(-4px);
-}
+      0%,
+      100% {
+        opacity: 1;
+      }
 
-.competitor h2 {
-  font-size: 1.8rem;
-  margin-bottom: 12px;
-  background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  font-weight: 700;
-}
+      50% {
+        opacity: 0.6;
+      }
+    }
 
-.competitor > p {
-  color: #94a3b8;
-  font-size: 1rem;
-  line-height: 1.6;
-  margin-bottom: 24px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-}
+    #dashboard {
+      margin-top: 60px;
+      display: grid;
+      gap: 30px;
+    }
 
-.section {
-  margin-top: 24px;
-  padding: 24px;
-  background: rgba(2, 6, 23, 0.4);
-  border-radius: 16px;
-  border: 1px solid rgba(51, 65, 85, 0.4);
-}
+    .competitor {
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      padding: 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.6) 0%, rgba(30, 41, 59, 0.4) 100%);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.5s ease backwards;
+    }
 
-.section h3 {
-  color: #38bdf8;
-  font-size: 1.2rem;
-  margin-bottom: 16px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+    .competitor:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+      transform: translateY(-4px);
+    }
 
-.section h3::before {
-  content: '';
-  width: 4px;
-  height: 20px;
-  background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
-  border-radius: 2px;
-}
+    .competitor h2 {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
 
-.card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(51, 65, 85, 0.5);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 10px 0;
-  font-size: 14px;
-  line-height: 1.5;
-  transition: all 0.2s ease;
-}
+    .competitor>p {
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
 
-.card:hover {
-  background: rgba(15, 23, 42, 0.7);
-  border-color: rgba(71, 85, 105, 0.6);
-  transform: translateX(4px);
-}
+    .section {
+      margin-top: 24px;
+      padding: 24px;
+      background: rgba(2, 6, 23, 0.4);
+      border-radius: 16px;
+      border: 1px solid rgba(51, 65, 85, 0.4);
+    }
 
-.bad {
-  color: #fca5a5;
-  border-left: 3px solid #ef4444;
-}
+    .section h3 {
+      color: #38bdf8;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-.good {
-  color: #86efac;
-  border-left: 3px solid #22c55e;
-}
+    .section h3::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+      border-radius: 2px;
+    }
 
-@media (max-width: 768px) {
-  .app {
-    padding: 40px 20px;
-  }
-  
-  header h1 {
-    font-size: 2rem;
-  }
-  
-  .controls {
-    flex-direction: column;
-    width: 100%;
-  }
-  
-  input, button {
-    width: 100%;
-  }
-  
-  .competitor {
-    padding: 24px;
-  }
-}
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      font-size: 14px;
+      line-height: 1.5;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      background: rgba(15, 23, 42, 0.7);
+      border-color: rgba(71, 85, 105, 0.6);
+      transform: translateX(4px);
+    }
+
+    .bad {
+      color: #fca5a5;
+      border-left: 3px solid #ef4444;
+    }
+
+    .good {
+      color: #86efac;
+      border-left: 3px solid #22c55e;
+    }
+
+    @media (max-width: 768px) {
+      .app {
+        padding: 40px 20px;
+      }
+
+      header h1 {
+        font-size: 2rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      input,
+      button {
+        width: 100%;
+      }
+
+      .competitor {
+        padding: 24px;
+      }
+    }
+
+    .source-link-icon {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+    }
+
+    .source-btn {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #38bdf8;
+      line-height: 1;
+      transition: background 0.2s;
+    }
+
+    .source-btn:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    .source-tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 0;
+      min-width: 200px;
+      max-width: 320px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: rgba(10, 14, 26, 0.97);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+      z-index: 200;
+    }
+
+    .source-tooltip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .source-tooltip ul {
+      margin: 0;
+      padding-left: 16px;
+      list-style: disc;
+    }
+
+    .source-tooltip li {
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .source-tooltip a {
+      color: #38bdf8;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .source-tooltip a:hover {
+      text-decoration: underline;
+    }
   </style>
-</head> 
-<body> 
- 
-<div class="app"> 
- 
-  <header> 
-    <h1>Customer Intelligence OS</h1> 
-    <p>Live competitor & customer insight engine</p> 
-  </header> 
- 
-  <div class="controls"> 
-    <input id="company" placeholder="Your company (eg: Samsung)" /> 
-    <input id="competitors" placeholder="Competitors (comma separated eg: Vivo, Oppo)" /> 
-    <button onclick="run()">Analyze</button> 
-  </div> 
- 
-  <div id="status"></div> 
- 
-  <div id="dashboard"></div> 
- 
-</div> 
- 
-<script>
-async function run() {
-  const company = document.getElementById("company").value
-  const competitors = document.getElementById("competitors").value
-    .split(",")
-    .map(x => x.trim())
+</head>
 
-  document.getElementById("status").innerText = "Running intelligence agents…"
+<body>
 
-  const res = await fetch("http://127.0.0.1:8000/run", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ company, competitors })
-  })
+  <div class="app">
 
-  const data = await res.json()
-  render(data.results)
-  document.getElementById("status").innerText = ""
-}
+    <header>
+      <h1>Customer Intelligence OS</h1>
+      <p>Live competitor & customer insight engine</p>
+    </header>
 
-function render(results) {
-  const dash = document.getElementById("dashboard")
-  dash.innerHTML = ""
+    <div class="controls">
+      <input id="company" placeholder="Your company (eg: Samsung)" />
+      <input id="competitors" placeholder="Competitors (comma separated eg: Vivo, Oppo)" />
+      <button onclick="run()">Analyze</button>
+    </div>
 
-  for (const [name, info] of Object.entries(results)) {
-    const comp = document.createElement("div")
-    comp.className = "competitor"
+    <div id="status"></div>
 
-    comp.innerHTML = `<h2>${name.toUpperCase()}</h2>
+    <div id="dashboard"></div>
+
+  </div>
+
+  <script>
+    // ---- Source icon helper ----
+    function createSourceIcon(sources) {
+      if (!sources || sources.length === 0) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'source-link-icon';
+
+      const btn = document.createElement('button');
+      btn.className = 'source-btn';
+      btn.title = 'View data sources';
+      btn.textContent = '🔗';
+
+      let tip = null;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (tip) { tip.remove(); tip = null; return; }
+        tip = document.createElement('div');
+        tip.className = 'source-tooltip';
+        tip.innerHTML = `<div class="source-tooltip-title">📎 Data sources</div>
+      <ul>${sources.map(s =>
+          `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a></li>`
+        ).join('')}</ul>`;
+        wrap.appendChild(tip);
+      });
+      document.addEventListener('click', () => { if (tip) { tip.remove(); tip = null; } });
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
+    async function run() {
+      const company = document.getElementById("company").value
+      const competitors = document.getElementById("competitors").value
+        .split(",")
+        .map(x => x.trim())
+
+      document.getElementById("status").innerText = "Running intelligence agents…"
+
+      const res = await fetch("http://127.0.0.1:8000/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ company, competitors })
+      })
+
+      const data = await res.json()
+      render(data.results)
+      document.getElementById("status").innerText = ""
+    }
+
+    function render(results) {
+      const dash = document.getElementById("dashboard")
+      dash.innerHTML = ""
+
+      for (const [name, info] of Object.entries(results)) {
+        const comp = document.createElement("div")
+        comp.className = "competitor"
+
+        comp.innerHTML = `<h2>${name.toUpperCase()}</h2>
     <p>${info.final_decision.competitors[name].summary}</p>`
 
-    comp.appendChild(sentiment(info))
-    comp.appendChild(churn(info))
-    comp.appendChild(features(info))
-    comp.appendChild(reviews(info))
-    comp.appendChild(rawIntelligence(info))
+        const sources = info.sources_by_card || {}
 
-    dash.appendChild(comp)
-  }
-}
+        comp.appendChild(addSourceIcon(sentiment(info), sources.sentiment))
+        comp.appendChild(addSourceIcon(churn(info), sources.churn))
+        comp.appendChild(addSourceIcon(features(info), sources.features))
+        comp.appendChild(addSourceIcon(reviews(info), sources.reviews))
+        comp.appendChild(rawIntelligence(info))
 
-function sentiment(info) {
-  const s = info.agents["Sentiment Analyzer"].competitors
+        dash.appendChild(comp)
+      }
+    }
 
-  const key = Object.keys(s)[0]
-  const d = s[key]
+    // Wraps an element and attaches a source icon
+    function addSourceIcon(el, sources) {
+      el.style.position = 'relative';
+      const icon = createSourceIcon(sources);
+      if (icon) el.appendChild(icon);
+      return el;
+    }
 
-  return block("Sentiment", `
+    function sentiment(info) {
+      const s = info.agents["Sentiment Analyzer"].competitors
+
+      const key = Object.keys(s)[0]
+      const d = s[key]
+
+      return block("Sentiment", `
     ❤️ Love: ${d.love.count}<br>
     😡 Hate: ${d.hate.count}<br>
     😐 Neutral: ${d.neutral.count}<br>
     🔥 Frustration: ${d.frustration.count}
   `)
-}
+    }
 
-function churn(info) {
-  const c = info.agents["Churn Detector"].competitors
-  const key = Object.keys(c)[0]
+    function churn(info) {
+      const c = info.agents["Churn Detector"].competitors
+      const key = Object.keys(c)[0]
 
-  return block("Why Customers Leave", 
-    c[key].churn_drivers.map(d =>
-      `<div class="card bad">${d.reason} (${d.frequency})</div>`
-    ).join("")
-  )
-}
+      return block("Why Customers Leave",
+        c[key].churn_drivers.map(d =>
+          `<div class="card bad">${d.reason} (${d.frequency})</div>`
+        ).join("")
+      )
+    }
 
-function features(info) {
-  const f = info.agents["Feature Gap Miner"].competitors
-  const key = Object.keys(f)[0]
+    function features(info) {
+      const f = info.agents["Feature Gap Miner"].competitors
+      const key = Object.keys(f)[0]
 
-  return block("Feature Opportunities",
-    f[key].feature_gaps.map(x =>
-      `<div class="card good">${x.feature} — Urgency: ${x.urgency}</div>`
-    ).join("")
-  )
-}
+      return block("Feature Opportunities",
+        f[key].feature_gaps.map(x =>
+          `<div class="card good">${x.feature} — Urgency: ${x.urgency}</div>`
+        ).join("")
+      )
+    }
 
-function reviews(info) {
-  const r = info.agents["Review Miner"].competitors
-  const key = Object.keys(r)[0]
+    function reviews(info) {
+      const r = info.agents["Review Miner"].competitors
+      const key = Object.keys(r)[0]
 
-  return block("Customer Voice",
-    r[key].bad_reviews.map(x =>
-      `<div class="card bad">"${x.text}"</div>`
-    ).join("")
-  )
-}
-function rawIntelligence(info) {
-  const container = document.createElement("div")
-  container.className = "section"
+      return block("Customer Voice",
+        r[key].bad_reviews.map(x =>
+          `<div class="card bad">"${x.text}"</div>`
+        ).join("")
+      )
+    }
+    function rawIntelligence(info) {
+      const container = document.createElement("div")
+      container.className = "section"
 
-  const toggle = document.createElement("button")
-  toggle.innerText = "🧠 Show Raw Intelligence"
-  toggle.style.marginBottom = "10px"
+      const toggle = document.createElement("button")
+      toggle.innerText = "🧠 Show Raw Intelligence"
+      toggle.style.marginBottom = "10px"
 
-  const pre = document.createElement("pre")
-  pre.style.display = "none"
-  pre.style.background = "#020617"
-  pre.style.padding = "16px"
-  pre.style.borderRadius = "10px"
-  pre.style.border = "1px solid #1f2937"
-  pre.style.overflowX = "auto"
-  pre.style.color = "#38bdf8"
+      const pre = document.createElement("pre")
+      pre.style.display = "none"
+      pre.style.background = "#020617"
+      pre.style.padding = "16px"
+      pre.style.borderRadius = "10px"
+      pre.style.border = "1px solid #1f2937"
+      pre.style.overflowX = "auto"
+      pre.style.color = "#38bdf8"
 
-  const full = {
-    final_decision: info.final_decision,
-    agents: info.agents
-  }
+      const full = {
+        final_decision: info.final_decision,
+        agents: info.agents
+      }
 
-  pre.textContent = JSON.stringify(full, null, 2)
+      pre.textContent = JSON.stringify(full, null, 2)
 
-  toggle.onclick = () => {
-    pre.style.display = pre.style.display === "none" ? "block" : "none"
-    toggle.innerText = pre.style.display === "none"
-      ? "🧠 Show Raw Intelligence"
-      : "🔽 Hide Raw Intelligence"
-  }
+      toggle.onclick = () => {
+        pre.style.display = pre.style.display === "none" ? "block" : "none"
+        toggle.innerText = pre.style.display === "none"
+          ? "🧠 Show Raw Intelligence"
+          : "🔽 Hide Raw Intelligence"
+      }
 
-  container.appendChild(toggle)
-  container.appendChild(pre)
-  return container
-}
+      container.appendChild(toggle)
+      container.appendChild(pre)
+      return container
+    }
 
-function block(title, content) {
-  const d = document.createElement("div")
-  d.className = "section"
-  d.innerHTML = `<h3>${title}</h3>${content}`
-  return d
-}
-</script>
-</body> 
+    function block(title, content) {
+      const d = document.createElement("div")
+      d.className = "section"
+      d.innerHTML = `<h3>${title}</h3>${content}`
+      return d
+    }
+  </script>
+</body>
+
 </html>

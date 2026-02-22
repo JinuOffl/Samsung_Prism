@@ -1,3 +1,42 @@
+// ===========================
+// SOURCE LINK ICON HELPER
+// ===========================
+function createSourceIconEl(sources) {
+    if (!sources || sources.length === 0) return null;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:absolute;top:12px;right:14px;z-index:10;';
+
+    const btn = document.createElement('button');
+    btn.textContent = '\uD83D\uDD17';
+    btn.title = 'View data sources';
+    btn.style.cssText = 'background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);' +
+        'border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer;color:#818cf8;line-height:1;';
+
+    let tip = null;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (tip) { tip.remove(); tip = null; return; }
+        tip = document.createElement('div');
+        tip.style.cssText = 'position:absolute;bottom:calc(100% + 6px);right:0;min-width:200px;' +
+            'max-width:320px;max-height:220px;overflow-y:auto;background:rgba(10,14,26,0.97);' +
+            'border:1px solid rgba(99,102,241,0.4);border-radius:12px;padding:12px 14px;' +
+            'box-shadow:0 10px 40px rgba(0,0,0,0.7);z-index:200;';
+        tip.innerHTML = '<div style="font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:8px;' +
+            'text-transform:uppercase;letter-spacing:0.5px">📎 Data sources</div>' +
+            '<ul style="margin:0;padding-left:16px;list-style:disc">' +
+            sources.map(s =>
+                '<li style="margin-bottom:5px;font-size:12px">' +
+                '<a href="' + s.url + '" target="_blank" rel="noopener" ' +
+                'style="color:#6366f1;text-decoration:none;word-break:break-all">' +
+                (s.title || s.url) + '</a></li>'
+            ).join('') + '</ul>';
+        wrap.appendChild(tip);
+    });
+    document.addEventListener('click', () => { if (tip) { tip.remove(); tip = null; } });
+    wrap.appendChild(btn);
+    return wrap;
+}
+
 // Check if running as Chrome extension and load data
 window.addEventListener('DOMContentLoaded', () => {
     if (typeof chrome !== 'undefined' && chrome.storage) {
@@ -6,7 +45,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 const data = result.one_last_time_data;
                 document.getElementById('company').value = data.company || '';
                 document.getElementById('competitors').value = data.competitors ? data.competitors.join(', ') : '';
-                
+
                 // Remove API key field since it's now in .env
                 const apiKeyGroup = document.querySelector('input#apiKey')?.closest('.form-group');
                 if (apiKeyGroup) {
@@ -66,7 +105,7 @@ async function runAnalysis() {
 
 function displayResults(data) {
     const resultsDiv = document.getElementById('results');
-    
+
     let html = '';
 
     // Risk Overview
@@ -103,12 +142,12 @@ function displayResults(data) {
     // Strategic Recommendations
     if (data.final_output && data.final_output.strategic_recommendations) {
         html += `
-            <div class="section">
+            <div class="section" data-source-key="pricing_war">
                 <h2>💡 Strategic Recommendations</h2>
                 <ul class="recommendations">
-                    ${data.final_output.strategic_recommendations.map(rec => 
-                        `<li>${rec}</li>`
-                    ).join('')}
+                    ${data.final_output.strategic_recommendations.map(rec =>
+            `<li>${rec}</li>`
+        ).join('')}
                 </ul>
             </div>
         `;
@@ -117,10 +156,10 @@ function displayResults(data) {
     // Response Options
     if (data.agent_outputs && data.agent_outputs['Focal Company Game Theory Strategist\n']) {
         const strategist = data.agent_outputs['Focal Company Game Theory Strategist\n'];
-        
+
         if (strategist.samsung_responses) {
             html += `
-                <div class="section">
+                <div class="section" data-source-key="product_strategy">
                     <h2>🎮 Response Options</h2>
                     <div class="strategy-grid">
             `;
@@ -141,7 +180,7 @@ function displayResults(data) {
         // Counter Moves
         if (strategist.likely_counter_moves) {
             html += `
-                <div class="section">
+                <div class="section" data-source-key="go_to_market">
                     <h2>⚔️ Likely Counter Moves</h2>
                     <div class="counter-moves">
             `;
@@ -194,9 +233,9 @@ function displayResults(data) {
     // Market Impact
     if (data.agent_outputs && data.agent_outputs['Market Impact & Business Analyst\n']) {
         const analyst = data.agent_outputs['Market Impact & Business Analyst\n'];
-        
+
         html += `
-            <div class="section">
+            <div class="section" data-source-key="market_response">
                 <h2>📊 Market Impact Analysis</h2>
                 <div class="impact-grid">
         `;
@@ -250,9 +289,9 @@ function displayResults(data) {
                 <div style="margin-top: 20px;">
                     <h3 style="color: #6366f1; margin-bottom: 15px;">Impact Timeline</h3>
                     <div class="early-warnings">
-                        ${analyst.impact_timeline.map(time => 
-                            `<div class="warning-badge">📅 ${time}</div>`
-                        ).join('')}
+                        ${analyst.impact_timeline.map(time =>
+                `<div class="warning-badge">📅 ${time}</div>`
+            ).join('')}
                     </div>
                 </div>
             `;
@@ -263,9 +302,9 @@ function displayResults(data) {
 
     // Overall Risk Posture
     if (data.final_output && data.final_output.overall_risk_posture) {
-        const riskColor = data.final_output.overall_risk_posture.toLowerCase() === 'high' ? '#dc2626' : 
-                         data.final_output.overall_risk_posture.toLowerCase() === 'medium' ? '#f59e0b' : '#10b981';
-        
+        const riskColor = data.final_output.overall_risk_posture.toLowerCase() === 'high' ? '#dc2626' :
+            data.final_output.overall_risk_posture.toLowerCase() === 'medium' ? '#f59e0b' : '#10b981';
+
         html += `
             <div class="section" style="text-align: center;">
                 <h2>📈 Overall Risk Posture</h2>
@@ -279,4 +318,15 @@ function displayResults(data) {
     resultsDiv.innerHTML = html;
     resultsDiv.style.display = 'block';
     resultsDiv.scrollIntoView({ behavior: 'smooth' });
+
+    // Attach source icons using data-source-key attributes (reliable — no index dependency)
+    const sources = data.sources_by_card || {};
+    resultsDiv.querySelectorAll('[data-source-key]').forEach(sec => {
+        const key = sec.getAttribute('data-source-key');
+        const src = sources[key];
+        if (!src || src.length === 0) return;
+        sec.style.position = 'relative';
+        const icon = createSourceIconEl(src);
+        if (icon) sec.appendChild(icon);
+    });
 }

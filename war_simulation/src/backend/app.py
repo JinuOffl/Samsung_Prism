@@ -6,9 +6,43 @@ import uvicorn
 import os
 import json
 import re
+import requests
+from typing import List, Dict
 
 from dotenv import load_dotenv
 load_dotenv()
+
+
+# -------------------------
+# Serper helper (raw HTTP – for source links only)
+# -------------------------
+def serper_raw_search(query: str, num: int = 5) -> dict:
+    api_key = os.getenv("SERPER_API_KEY")
+    if not api_key:
+        return {}
+    try:
+        resp = requests.post(
+            "https://google.serper.dev/search",
+            headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
+            json={"q": query, "num": num},
+            timeout=15,
+        )
+        return resp.json()
+    except Exception:
+        return {}
+
+
+def extract_sources(serper_resp: dict) -> List[Dict[str, str]]:
+    sources = []
+    organic = serper_resp.get("organic") or serper_resp.get("results") or []
+    for item in organic:
+        url = item.get("link") or item.get("url") or ""
+        if url:
+            sources.append({
+                "title": (item.get("title") or "Source")[:80],
+                "url": url,
+            })
+    return sources
 
 # -----------------------------
 # FastAPI App Initialization
@@ -94,12 +128,31 @@ def run_war_simulation(payload: WarSimulationRequest):
                     str(task.raw) if hasattr(task, "raw") else str(task.output)
                 )
 
+        # Build per-card sources from targeted searches
+        company = payload.our_company
+        competitors_str = ", ".join(payload.competitors)
+        sources_by_card = {
+            "pricing_war": extract_sources(serper_raw_search(
+                f"{company} vs {competitors_str} price war strategy response"
+            )),
+            "product_strategy": extract_sources(serper_raw_search(
+                f"{company} product strategy roadmap market positioning"
+            )),
+            "go_to_market": extract_sources(serper_raw_search(
+                f"{company} go to market strategy marketing execution"
+            )),
+            "market_response": extract_sources(serper_raw_search(
+                f"{company} market share competitive response {competitors_str}"
+            )),
+        }
+
         return {
             "status": "success",
             "company": payload.our_company,
             "competitors": payload.competitors,
             "final_output": final_output,
-            "agent_outputs": agent_outputs
+            "agent_outputs": agent_outputs,
+            "sources_by_card": sources_by_card,
         }
 
     except Exception as e:

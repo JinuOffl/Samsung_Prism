@@ -28,6 +28,7 @@ class TwinRequest(BaseModel):
 class AgentResults(BaseModel):
     final_decision: Dict[str, Any]
     agents: Dict[str, Dict[str, Any]]
+    sources_by_card: Dict[str, List[Dict[str, str]]] = {}
 
 class TwinResponse(BaseModel):
     results: Dict[str, AgentResults]
@@ -48,7 +49,7 @@ def safe_json(raw):
 
 
 def run_company(company):
-    crew = build_twin_crew(company)
+    crew, sources_by_card = build_twin_crew(company)
     output = crew.kickoff()
 
     agent_outputs = {}
@@ -62,7 +63,8 @@ def run_company(company):
 
     return company, {
         "final_decision": final,
-        "agents": agent_outputs
+        "agents": agent_outputs,
+        "sources_by_card": sources_by_card,
     }
 
 @app.post("/run", response_model=TwinResponse)

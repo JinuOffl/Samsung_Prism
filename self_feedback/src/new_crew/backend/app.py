@@ -8,8 +8,42 @@ from typing import List, Optional, Dict, Any
 import os
 import time
 import json
+import requests
 
 from new_crew.crew import OrganizationFeedbackCrew
+
+
+# -------------------------
+# Serper helper (raw HTTP – for source extraction only)
+# -------------------------
+def serper_raw_search(query: str, num: int = 5) -> dict:
+    api_key = os.getenv("SERPER_API_KEY")
+    if not api_key:
+        return {}
+    try:
+        resp = requests.post(
+            "https://google.serper.dev/search",
+            headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
+            json={"q": query, "num": num},
+            timeout=15,
+        )
+        return resp.json()
+    except Exception:
+        return {}
+
+
+def extract_sources(serper_resp: dict) -> List[Dict[str, str]]:
+    sources = []
+    organic = serper_resp.get("organic") or serper_resp.get("results") or []
+    for item in organic:
+        url = item.get("link") or item.get("url") or ""
+        if url:
+            sources.append({
+                "title": (item.get("title") or "Source")[:80],
+                "url": url,
+            })
+    return sources
+
 
 # -------------------------
 # App
@@ -50,6 +84,7 @@ class FeedbackResponse(BaseModel):
     company_name: str
     tasks: List[TaskOutput]
     final_result: Dict[str, Any]
+    sources_by_card: Dict[str, List[Dict[str, str]]] = {}
 
 
 # -------------------------
@@ -81,6 +116,22 @@ def analyze_feedback(payload: FeedbackRequest):
     # Initialize crew (IMPORTANT FIX)
     # -------------------------
     crew_instance = OrganizationFeedbackCrew()
+
+    # Topic-specific Serper searches for card-level source links
+    user_feedback_resp = serper_raw_search(
+        f"{company_name} customer reviews complaints user feedback"
+    )
+    industry_resp = serper_raw_search(
+        f"{company_name} industry perception analyst report market view"
+    )
+    strategic_resp = serper_raw_search(
+        f"{company_name} strategic recommendations improvements opportunities"
+    )
+    sources_by_card = {
+        "user_feedback": extract_sources(user_feedback_resp),
+        "industry": extract_sources(industry_resp),
+        "strategic": extract_sources(strategic_resp),
+    }
 
     try:
         crew_instance.kickoff_with_retry(
@@ -158,5 +209,6 @@ def analyze_feedback(payload: FeedbackRequest):
     return FeedbackResponse(
         company_name=company_name,
         tasks=task_outputs,
-        final_result=final_result
+        final_result=final_result,
+        sources_by_card=sources_by_card,
     )

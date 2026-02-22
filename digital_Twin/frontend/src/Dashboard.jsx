@@ -1,6 +1,54 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts"
+
+// Source links tooltip - small link icon, click to show data sources
+function SourceLinkIcon({ sources }) {
+  const [showTooltip, setShowTooltip] = useState(false)
+  const containerRef = useRef(null)
+
+  if (!sources || sources.length === 0) return null
+
+  const handleClickOutside = (e) => {
+    if (containerRef.current && !containerRef.current.contains(e.target)) {
+      setShowTooltip(false)
+    }
+  }
+  useEffect(() => {
+    if (showTooltip) {
+      document.addEventListener("click", handleClickOutside)
+      return () => document.removeEventListener("click", handleClickOutside)
+    }
+  }, [showTooltip])
+
+  return (
+    <div ref={containerRef} style={sourceIconWrapper}>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setShowTooltip(v => !v) }}
+        style={sourceIconButton}
+        title="View data sources"
+        aria-label="View data sources"
+      >
+        🔗
+      </button>
+      {showTooltip && (
+        <div style={sourceTooltip}>
+          <div style={sourceTooltipTitle}>📎 Data sources</div>
+          <ul style={sourceTooltipList}>
+            {sources.map((s, i) => (
+              <li key={i} style={sourceTooltipItem}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" style={sourceTooltipLink}>
+                  {s.title || s.url}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
 
 // API function
 async function getTwinData(companies) {
@@ -373,6 +421,7 @@ if (!hasRun && !loading) {
 
   const companyKey = company.toLowerCase()
   const vivo = data?.results?.[companyKey]?.agents
+  const sourcesByCard = data?.results?.[companyKey]?.sources_by_card || {}
 
   const behaviorSummary = vivo?.["Competitor Behavior Modeler"]?.summary || ""
   const behaviorPoints = behaviorSummary.split("\n\n")
@@ -462,6 +511,7 @@ if (!hasRun && !loading) {
 
       </p>
     </div>
+    <SourceLinkIcon sources={sourcesByCard.executive} />
   </div>
 </div>
 
@@ -490,6 +540,7 @@ if (!hasRun && !loading) {
 </ul>
 
             </div>
+            <SourceLinkIcon sources={sourcesByCard.behavior} />
           </div>
 
           {/* Launch Probability */}
@@ -506,6 +557,7 @@ if (!hasRun && !loading) {
                 <LaunchChart launches={vivo["Launch Probability Engine"]?.launches}/>
               </div>
             </div>
+            <SourceLinkIcon sources={sourcesByCard.launch} />
           </div>
 
           {/* Product Roadmap */}
@@ -520,6 +572,7 @@ if (!hasRun && !loading) {
               <p style={cardText}>{vivo["Product Roadmap Predictor"]?.summary}</p>
               <Roadmap products={vivo["Product Roadmap Predictor"]?.products}/>
             </div>
+            <SourceLinkIcon sources={sourcesByCard.roadmap} />
           </div>
 
           {/* Pricing Strategy */}
@@ -533,6 +586,7 @@ if (!hasRun && !loading) {
             <div style={cardContent}>
               <Pricing pricing={vivo["Pricing Strategy Predictor"]}/>
             </div>
+            <SourceLinkIcon sources={sourcesByCard.pricing} />
           </div>
         </div>
       </div>
@@ -626,7 +680,66 @@ const enhancedCard = {
   boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05)",
   transition: "all 0.3s ease",
   position: "relative",
-  overflow: "hidden"
+  overflow: "visible"
+}
+
+// Source link icon + tooltip styles
+const sourceIconWrapper = {
+  position: "absolute",
+  bottom: "16px",
+  right: "16px",
+}
+
+const sourceIconButton = {
+  background: "rgba(56, 189, 248, 0.15)",
+  border: "1px solid rgba(56, 189, 248, 0.4)",
+  borderRadius: "8px",
+  padding: "4px 8px",
+  cursor: "pointer",
+  fontSize: "14px",
+  color: "#38bdf8",
+  lineHeight: 1,
+}
+
+const sourceTooltip = {
+  position: "absolute",
+  bottom: "100%",
+  right: 0,
+  marginBottom: "6px",
+  minWidth: "200px",
+  maxWidth: "320px",
+  maxHeight: "200px",
+  overflowY: "auto",
+  background: "rgba(15, 23, 42, 0.98)",
+  border: "1px solid rgba(56, 189, 248, 0.4)",
+  borderRadius: "12px",
+  padding: "12px 14px",
+  boxShadow: "0 10px 40px rgba(0, 0, 0, 0.5)",
+  zIndex: 100,
+}
+
+const sourceTooltipTitle = {
+  fontSize: "12px",
+  fontWeight: "600",
+  color: "#94a3b8",
+  marginBottom: "8px",
+}
+
+const sourceTooltipList = {
+  margin: 0,
+  paddingLeft: "16px",
+  listStyle: "disc",
+}
+
+const sourceTooltipItem = {
+  marginBottom: "6px",
+  fontSize: "12px",
+}
+
+const sourceTooltipLink = {
+  color: "#38bdf8",
+  textDecoration: "none",
+  wordBreak: "break-all",
 }
 
 const cardHeader = {

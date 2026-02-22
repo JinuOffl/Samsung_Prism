@@ -12,7 +12,7 @@ def run():
 
     for company in companies:
         print(f"\n🚀 Running Digital Twin for: {company}")
-        crew = build_twin_crew(company)
+        crew, _ = build_twin_crew(company)
         result = crew.kickoff()
         all_results[company] = result
 
@@ -33,7 +33,7 @@ if __name__ == "__main__":
         companies = sys.argv[1:]
         for company in companies:
             print(f"\n🚀 Running Digital Twin for: {company}")
-            crew = build_twin_crew(company)
+            crew, _ = build_twin_crew(company)
             print(crew.kickoff())
     else:
         run()
