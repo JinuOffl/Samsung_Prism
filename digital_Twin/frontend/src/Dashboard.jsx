@@ -6,20 +6,20 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 function SourceLinkIcon({ sources }) {
   const [showTooltip, setShowTooltip] = useState(false)
   const containerRef = useRef(null)
-
-  if (!sources || sources.length === 0) return null
-
   const handleClickOutside = (e) => {
     if (containerRef.current && !containerRef.current.contains(e.target)) {
       setShowTooltip(false)
     }
   }
+
   useEffect(() => {
     if (showTooltip) {
       document.addEventListener("click", handleClickOutside)
       return () => document.removeEventListener("click", handleClickOutside)
     }
   }, [showTooltip])
+
+  if (!sources || sources.length === 0) return null
 
   return (
     <div ref={containerRef} style={sourceIconWrapper}>
@@ -98,11 +98,11 @@ function LaunchChart({ launches }) {
   if (!launches) return null
 
   const data = launches.map(l => ({
-  name: l.product,
-  probability: probToNum[l.probability] || 50,
-  rawProb: l.probability,
-  window: l.window        // 👈 add launch window
-}))
+    name: l.product,
+    probability: probToNum[l.probability] || 50,
+    rawProb: l.probability,
+    window: l.window        // 👈 add launch window
+  }))
 
 
   const getBarColor = (value) => {
@@ -116,54 +116,54 @@ function LaunchChart({ launches }) {
     <div style={chartContainer}>
       <div style={legendContainer}>
         <div style={legendItem}>
-  <div style={{...legendDot, background: "#22c55e"}} />
-  <span style={legendText}>High (90%)</span>
-</div>
-<div style={legendItem}>
-  <div style={{...legendDot, background: "#38bdf8"}} />
-  <span style={legendText}>Medium-High (75%)</span>
-</div>
-<div style={legendItem}>
-  <div style={{...legendDot, background: "#f59e0b"}} />
-  <span style={legendText}>Medium (60%)</span>
+          <div style={{ ...legendDot, background: "#22c55e" }} />
+          <span style={legendText}>High (90%)</span>
+        </div>
+        <div style={legendItem}>
+          <div style={{ ...legendDot, background: "#38bdf8" }} />
+          <span style={legendText}>Medium-High (75%)</span>
+        </div>
+        <div style={legendItem}>
+          <div style={{ ...legendDot, background: "#f59e0b" }} />
+          <span style={legendText}>Medium (60%)</span>
 
 
-  
-</div>
-<div style={legendItem}>
-  <div style={{...legendDot, background: "#ef4444"}} />
-  <span style={legendText}>Low (30%)</span>
-</div>
+
+        </div>
+        <div style={legendItem}>
+          <div style={{ ...legendDot, background: "#ef4444" }} />
+          <span style={legendText}>Low (30%)</span>
+        </div>
 
       </div>
-      
-      <div style={{ width:"100%", height:320, marginTop: 16 }}>
+
+      <div style={{ width: "100%", height: 320, marginTop: 16 }}>
         <ResponsiveContainer>
-          <BarChart 
+          <BarChart
             data={data}
             margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
           >
-            <XAxis 
-              dataKey="name" 
+            <XAxis
+              dataKey="name"
               stroke="#64748b"
               tick={{ fill: '#94a3b8', fontSize: 13, fontWeight: 500 }}
               tickLine={{ stroke: '#334155' }}
             />
-            <YAxis 
+            <YAxis
               stroke="#64748b"
               tick={{ fill: '#94a3b8', fontSize: 13, fontWeight: 500 }}
               tickLine={{ stroke: '#334155' }}
               domain={[0, 100]}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(56, 189, 248, 0.1)' }} />
-            <Bar 
-              dataKey="probability" 
+            <Bar
+              dataKey="probability"
               radius={[12, 12, 0, 0]}
               maxBarSize={80}
             >
               {data.map((entry, index) => (
-                <Cell 
-                  key={`cell-${index}`} 
+                <Cell
+                  key={`cell-${index}`}
                   fill={getBarColor(entry.probability)}
                   style={{
                     filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3))'
@@ -199,50 +199,50 @@ function Roadmap({ products }) {
   return (
     <div style={roadmapContainer}>
       {products.map((p, index) => {
-  const cat = p.category.toLowerCase()      // normalize
-  const color = colors[cat] || "#38bdf8"
-  const icon = categoryIcons[cat] || "📦"
-        
+        const cat = p.category.toLowerCase()      // normalize
+        const color = colors[cat] || "#38bdf8"
+        const icon = categoryIcons[cat] || "📦"
+
         return (
-          <div 
-            key={p.name} 
+          <div
+            key={p.name}
             style={{
               ...productCard,
               animationDelay: `${index * 0.1}s`
             }}
           >
-            <div 
+            <div
               style={{
                 ...colorBar,
                 background: `linear-gradient(135deg, ${color}, ${color}88)`
               }}
             ></div>
-            
+
             <div style={productContent}>
               <div style={productHeader}>
                 <div style={categoryBadge}>
                   <span style={categoryIcon}>{icon}</span>
-                  <span style={{...categoryTag, color: color}}>
+                  <span style={{ ...categoryTag, color: color }}>
                     {p.category}
                   </span>
                 </div>
-                
-                <div style={{...launchWindow, borderColor: color}}>
+
+                <div style={{ ...launchWindow, borderColor: color }}>
                   <span style={calendarIcon}>📅</span>
-                  <span style={{...launchDate, color: color}}>
+                  <span style={{ ...launchDate, color: color }}>
                     {p.launch_window}
                   </span>
                 </div>
               </div>
-              
+
               <div style={productName}>{p.name}</div>
-              
-              <div 
+
+              <div
                 style={{
                   ...progressBar,
                 }}
               >
-                <div 
+                <div
                   style={{
                     ...progressFill,
                     background: `linear-gradient(90deg, ${color}88, ${color})`,
@@ -278,7 +278,7 @@ function Pricing({ pricing }) {
             <h4 style={strategyTitle}>Price Increases</h4>
           </div>
           <div style={priceList}>
-            {Object.entries(pricing.price_hikes || {}).map(([k,v])=>(
+            {Object.entries(pricing.price_hikes || {}).map(([k, v]) => (
               <div key={k} style={priceItem}>
                 <div style={priceItemLabel}>{k}</div>
                 <div style={priceItemValueGreen}>{v}</div>
@@ -296,7 +296,7 @@ function Pricing({ pricing }) {
             <h4 style={strategyTitle}>Price Reductions</h4>
           </div>
           <div style={priceList}>
-            {Object.entries(pricing.price_cuts || {}).map(([k,v])=>(
+            {Object.entries(pricing.price_cuts || {}).map(([k, v]) => (
               <div key={k} style={priceItem}>
                 <div style={priceItemLabel}>{k}</div>
                 <div style={priceItemValueRed}>{v}</div>
@@ -314,9 +314,9 @@ function Pricing({ pricing }) {
           </div>
           <h4 style={discountTitle}>Discount Windows</h4>
         </div>
-        
+
         <div style={discountGrid}>
-          {pricing.discount_windows?.map((d,i)=>(
+          {pricing.discount_windows?.map((d, i) => (
             <div key={i} style={discountCard}>
               <div style={discountPeriod}>{d.period}</div>
               <div style={discountDetails}>
@@ -340,81 +340,81 @@ export default function Dashboard({ initialCompany = "vivo", shouldAutoRun = fal
   const [data, setData] = useState(null)
   const [company, setCompany] = useState(initialCompany)
   const [loading, setLoading] = useState(false)
-   const [hasRun, setHasRun] = useState(false)
+  const [hasRun, setHasRun] = useState(false)
+
+  const runTwin = async () => {
+    if (!company.trim()) return
+    setLoading(true)
+    const result = await getTwinData([company])
+    setData(result)
+    setHasRun(true)
+    setLoading(false)
+  }
 
   // Auto-run if triggered from Chrome extension
   useEffect(() => {
     if (shouldAutoRun && initialCompany && !hasRun) {
       runTwin()
     }
-  }, [shouldAutoRun, initialCompany])
-
-  const runTwin = async () => {
-  if (!company.trim()) return
-  setLoading(true)
-  const result = await getTwinData([company])
-  setData(result)
-  setHasRun(true)
-  setLoading(false)
-}
+  }, [shouldAutoRun, initialCompany, hasRun, runTwin])
 
 
 
 
 
   if (loading) return (
-  <div style={loadingContainer}>
-    <div style={loadingSpinner}></div>
-    <div style={loadingText}>Loading AI Intelligence...</div>
-  </div>
-)
-
-if (!hasRun && !loading) {
-  return (
     <div style={loadingContainer}>
-      <h1 style={{ color: "#38bdf8", fontSize: "32px", marginBottom: "12px" }}>
-        Enter a company to analyze
-      </h1>
-
-      <p style={{ color: "#94a3b8", marginBottom: "32px" }}>
-        Example: Vivo, Samsung, Xiaomi, Apple
-      </p>
-
-      <div style={{ display: "flex", gap: "12px" }}>
-        <input
-          value={company}
-          onChange={e => setCompany(e.target.value)}
-          placeholder="Company name"
-          style={{
-            padding: "14px 18px",
-            width: "320px",
-            borderRadius: "12px",
-            background: "rgba(0,0,0,0.4)",
-            border: "1px solid rgba(56,189,248,0.4)",
-            color: "white",
-            fontSize: "15px",
-            outline: "none"
-          }}
-        />
-
-        <button
-          onClick={runTwin}
-          style={{
-            padding: "14px 28px",
-            borderRadius: "12px",
-            background: "linear-gradient(135deg, #38bdf8, #818cf8)",
-            color: "#020617",
-            fontWeight: "700",
-            border: "none",
-            cursor: "pointer"
-          }}
-        >
-          Analyze
-        </button>
-      </div>
+      <div style={loadingSpinner}></div>
+      <div style={loadingText}>Loading AI Intelligence...</div>
     </div>
   )
-}
+
+  if (!hasRun && !loading) {
+    return (
+      <div style={loadingContainer}>
+        <h1 style={{ color: "#38bdf8", fontSize: "32px", marginBottom: "12px" }}>
+          Enter a company to analyze
+        </h1>
+
+        <p style={{ color: "#94a3b8", marginBottom: "32px" }}>
+          Example: Vivo, Samsung, Xiaomi, Apple
+        </p>
+
+        <div style={{ display: "flex", gap: "12px" }}>
+          <input
+            value={company}
+            onChange={e => setCompany(e.target.value)}
+            placeholder="Company name"
+            style={{
+              padding: "14px 18px",
+              width: "320px",
+              borderRadius: "12px",
+              background: "rgba(0,0,0,0.4)",
+              border: "1px solid rgba(56,189,248,0.4)",
+              color: "white",
+              fontSize: "15px",
+              outline: "none"
+            }}
+          />
+
+          <button
+            onClick={runTwin}
+            style={{
+              padding: "14px 28px",
+              borderRadius: "12px",
+              background: "linear-gradient(135deg, #38bdf8, #818cf8)",
+              color: "#020617",
+              fontWeight: "700",
+              border: "none",
+              cursor: "pointer"
+            }}
+          >
+            Analyze
+          </button>
+        </div>
+      </div>
+    )
+  }
 
 
 
@@ -435,85 +435,85 @@ if (!hasRun && !loading) {
   return (
     <div style={mainContainer}>
       <div style={backgroundGradient}></div>
-      
+
       <div style={contentWrapper}>
         {/* Header */}
         <div style={headerSection}>
-  <div style={headerContent}>
-    <div style={badge}>AI-Powered Intelligence</div>
+          <div style={headerContent}>
+            <div style={badge}>AI-Powered Intelligence</div>
 
-    <h1 style={mainTitle}>
-      <span style={titleGradient}>{company}</span> Digital Twin
-    </h1>
+            <h1 style={mainTitle}>
+              <span style={titleGradient}>{company}</span> Digital Twin
+            </h1>
 
-    <p style={subtitle}>
-      Advanced competitor analysis powered by multi-agent AI system
-    </p>
+            <p style={subtitle}>
+              Advanced competitor analysis powered by multi-agent AI system
+            </p>
 
-    {/* 👇 ADD THIS */}
-    {!hasRun && (
-  <div style={{ marginTop: "32px", display: "flex", justifyContent: "center", gap: "12px" }}>
-    <input
-      value={company}
-      onChange={e => setCompany(e.target.value)}
-      placeholder="Enter competitor (e.g. Vivo, Samsung, Xiaomi)"
-      style={{
-        padding: "14px 18px",
-        width: "320px",
-        borderRadius: "12px",
-        background: "rgba(0,0,0,0.4)",
-        border: "1px solid rgba(56,189,248,0.4)",
-        color: "white",
-        fontSize: "15px",
-        outline: "none"
-      }}
-    />
+            {/* 👇 ADD THIS */}
+            {!hasRun && (
+              <div style={{ marginTop: "32px", display: "flex", justifyContent: "center", gap: "12px" }}>
+                <input
+                  value={company}
+                  onChange={e => setCompany(e.target.value)}
+                  placeholder="Enter competitor (e.g. Vivo, Samsung, Xiaomi)"
+                  style={{
+                    padding: "14px 18px",
+                    width: "320px",
+                    borderRadius: "12px",
+                    background: "rgba(0,0,0,0.4)",
+                    border: "1px solid rgba(56,189,248,0.4)",
+                    color: "white",
+                    fontSize: "15px",
+                    outline: "none"
+                  }}
+                />
 
-    <button
-      onClick={runTwin}
-      style={{
-        padding: "14px 28px",
-        borderRadius: "12px",
-        background: "linear-gradient(135deg, #38bdf8, #818cf8)",
-        color: "#020617",
-        fontWeight: "700",
-        fontSize: "15px",
-        border: "none",
-        cursor: "pointer"
-      }}
-    >
-      Analyze
-    </button>
-  </div>
-)}
+                <button
+                  onClick={runTwin}
+                  style={{
+                    padding: "14px 28px",
+                    borderRadius: "12px",
+                    background: "linear-gradient(135deg, #38bdf8, #818cf8)",
+                    color: "#020617",
+                    fontWeight: "700",
+                    fontSize: "15px",
+                    border: "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  Analyze
+                </button>
+              </div>
+            )}
 
-  </div>
-</div>
+          </div>
+        </div>
 
         {/* Executive AI Verdict */}
-<div style={{ marginBottom: "48px" }}>
-  <div style={enhancedCard}>
-    <div style={cardHeader}>
-      <div style={iconWrapper}>
-        <span style={icon}>🎯</span>
-      </div>
-      <h3 style={cardTitle}>Executive AI Verdict</h3>
-    </div>
+        <div style={{ marginBottom: "48px" }}>
+          <div style={enhancedCard}>
+            <div style={cardHeader}>
+              <div style={iconWrapper}>
+                <span style={icon}>🎯</span>
+              </div>
+              <h3 style={cardTitle}>Executive AI Verdict</h3>
+            </div>
 
-    <div style={cardContent}>
-      <p style={{
-        fontSize: "18px",
-        lineHeight: "1.8",
-        color: "#e5e7eb",
-        fontWeight: "500"
-      }}>
-        {data.results[companyKey].final_decision.summary}
+            <div style={cardContent}>
+              <p style={{
+                fontSize: "18px",
+                lineHeight: "1.8",
+                color: "#e5e7eb",
+                fontWeight: "500"
+              }}>
+                {data.results[companyKey].final_decision.summary}
 
-      </p>
-    </div>
-    <SourceLinkIcon sources={sourcesByCard.executive} />
-  </div>
-</div>
+              </p>
+            </div>
+            <SourceLinkIcon sources={sourcesByCard.executive} />
+          </div>
+        </div>
 
 
         {/* Cards Grid */}
@@ -528,16 +528,16 @@ if (!hasRun && !loading) {
             </div>
             <div style={cardContent}>
               <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-  {behaviorPoints.map((point, i) => (
-    <li key={i} style={{
-      color: "#cbd5e1",
-      fontSize: "15px",
-      lineHeight: "1.7"
-    }}>
-      {point}
-    </li>
-  ))}
-</ul>
+                {behaviorPoints.map((point, i) => (
+                  <li key={i} style={{
+                    color: "#cbd5e1",
+                    fontSize: "15px",
+                    lineHeight: "1.7"
+                  }}>
+                    {point}
+                  </li>
+                ))}
+              </ul>
 
             </div>
             <SourceLinkIcon sources={sourcesByCard.behavior} />
@@ -554,7 +554,7 @@ if (!hasRun && !loading) {
             <div style={cardContent}>
               <p style={cardText}>{vivo["Launch Probability Engine"]?.summary}</p>
               <div style={chartWrapper}>
-                <LaunchChart launches={vivo["Launch Probability Engine"]?.launches}/>
+                <LaunchChart launches={vivo["Launch Probability Engine"]?.launches} />
               </div>
             </div>
             <SourceLinkIcon sources={sourcesByCard.launch} />
@@ -570,7 +570,7 @@ if (!hasRun && !loading) {
             </div>
             <div style={cardContent}>
               <p style={cardText}>{vivo["Product Roadmap Predictor"]?.summary}</p>
-              <Roadmap products={vivo["Product Roadmap Predictor"]?.products}/>
+              <Roadmap products={vivo["Product Roadmap Predictor"]?.products} />
             </div>
             <SourceLinkIcon sources={sourcesByCard.roadmap} />
           </div>
@@ -584,7 +584,7 @@ if (!hasRun && !loading) {
               <h3 style={cardTitle}>Pricing Strategy</h3>
             </div>
             <div style={cardContent}>
-              <Pricing pricing={vivo["Pricing Strategy Predictor"]}/>
+              <Pricing pricing={vivo["Pricing Strategy Predictor"]} />
             </div>
             <SourceLinkIcon sources={sourcesByCard.pricing} />
           </div>

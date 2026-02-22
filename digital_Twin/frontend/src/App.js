@@ -1,3 +1,4 @@
+/* global chrome */
 import { useState, useEffect } from "react"
 import Dashboard from "./Dashboard"
 
@@ -14,7 +15,7 @@ export default function App() {
           if (data.company) {
             setInitialCompany(data.company)
             setShouldAutoRun(true)
-            
+
             // Clear the storage after reading
             chrome.storage.local.remove(['digital_twin_data'])
           }

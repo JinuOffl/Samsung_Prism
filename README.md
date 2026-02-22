@@ -117,9 +117,41 @@ WAH/
 │   ├── src/
 │   └── .env          ← Place .env file here
 ├── chrome-extension/
+├── rapidapi_agent/   ← NEW: Live Intelligence Backend
+│   ├── main.py       ← FastAPI Server
+│   ├── enrich.py     ← Classification & Tool Routing
+│   ├── tools/        ← Individual API Handlers
+│   └── .env          ← API Keys for Live Data
+├── shared/
+│   └── rapidapi_widget.js ← Frontend popup widget
 ├── run_all.py
 └── README.md
 ```
+
+---
+
+## ⚡ RapidAPI Live Intelligence Agent
+
+The Live Intelligence Agent is a specialized service that enriches every dashboard card with real-time signals from 14+ global APIs (Jobs, News, Reddit, GitHub, Patents, social sentiment, etc.).
+
+### Key Features:
+- **Card-Type Sensing:** Automatically classifies cards (Hiring, Strategy, Risk, Innovation, etc.) to fetch the most relevant data.
+- **Smart Fallbacks:** If no RapidAPI key is provided, the agent uses free, keyless APIs (Wikipedia, HackerNews, Reddit, DuckDuckGo) to provide live results regardless.
+- **Centered UI:** A sleek, centered popup UI with smooth animations and dark overlay.
+
+### Integrated Tools:
+| Category | Primary APIs | Free/No-Key Fallback |
+|----------|--------------|----------------------|
+| **Hiring** | JSearch, LinkedIn | HackerNews, Mock Jobs |
+| **Social** | Reddit, Google Trends | DuckDuckGo News |
+| **Innovation**| USPTO PatentsView | GitHub, HackerNews |
+| **Strategy** | News, Ad Library | Google Trends, HN |
+| **Market** | Alpha Vantage | Wikipedia, Web Traffic |
+| **Dev Signal**| GitHub REST | Organic Repo Stats |
+| **Traffic** | SimilarWeb | OpenPageRank |
+| **Sentiment** | Reddit, Trends | DuckDuckGo Search |
+
+---
 
 ## Environment Configuration
 
@@ -207,19 +239,28 @@ GROQ_API_KEY=your_groq_api_key_here
 ```
 
 **How to place:**
-- Navigate to the `competitor_analysis/` folder (same level as `frontend/`, `knowledge/`, and `src/`)
-- Create a new file named `.env`
-- Copy and paste the above content
-- Replace `your_groq_api_key_here` with your actual API key
+### 6. RapidAPI Agent Environment
+
+**Location:** `rapidapi_agent/.env`
+
+```env
+RAPIDAPI_KEY=your_rapidapi_key_here
+
+```
+
+**How to place:**
+- Create a `.env` file inside `rapidapi_agent/`
+- Get a **RapidAPI Key** from [RapidAPI.com](https://rapidapi.com/) (recommend "JSearch" and "Real-Time News Data" APIs).
+- If keys are missing, the agent will gracefully fallback to free sources.
 
 ---
 
 ### API Keys Required
 
-To run this project, you'll need to obtain the following API keys:
-
-1. **GROQ API Key**: Sign up at [https://console.groq.com](https://console.groq.com)
-2. **SERPER API Key**: Sign up at [https://serper.dev](https://serper.dev)
+To run this project, you'll need at least:
+1. **GROQ API Key**: [console.groq.com](https://console.groq.com)
+2. **SERPER API Key**: [serper.dev](https://serper.dev)
+3. **RapidAPI Key**: (Optional but Recommended) [rapidapi.com](https://rapidapi.com)
 
 **Important:** Keep your API keys secure and never commit them to version control.
 
@@ -239,6 +280,7 @@ This command will automatically start all five services on their respective port
 - Feedback Crew: `http://localhost:8002`
 - war_simulation: `http://localhost:8003`
 - Samsung Prism: `http://localhost:8004`
+- RapidAPI Agent: `http://localhost:8010`
 
 ### Method 2: Run Services Individually (Alternative)
 
@@ -345,12 +387,12 @@ Follow this order to start the entire application:
 - [ ] **Step 1:** Verify Python 3.10/3.11 is installed (`python --version`)
 - [ ] **Step 2:** Activate virtual environment (`venv\Scripts\activate` or `source venv/bin/activate`)
 - [ ] **Step 3:** Verify all `.env` files are configured with API keys
-- [ ] **Step 4:** Start all backend services (`python run_all.py`)
+- [ ] **Step 4:** Start all backend services (`python run_all.py`). This includes the RapidAPI Agent on port 8010.
 - [ ] **Step 5:** Open new terminal, navigate to `digital_twin/frontend`
 - [ ] **Step 6:** Install Node dependencies (`npm install`) - only needed first time
 - [ ] **Step 7:** Start Digital Twin frontend (`npm start`)
 - [ ] **Step 8:** Load Chrome extension (only needed first time, or click reload if already installed)
-- [ ] **Step 9:** Begin using the application!
+- [ ] **Step 9:** Click the ⚡ icon on any dashboard card to see Live Intelligence!
 
 ## Service Endpoints
 
@@ -361,6 +403,7 @@ Follow this order to start the entire application:
 | Feedback Crew | 8002 | http://localhost:8002 | http://localhost:8002/docs |
 | war_simulation | 8003 | http://localhost:8003 | http://localhost:8003/docs |
 | Samsung Prism | 8004 | http://localhost:8004 | http://localhost:8004/docs |
+| RapidAPI Agent | 8010 | http://localhost:8010 | http://localhost:8010/docs |
 | Digital Twin Frontend | 3000 | http://localhost:3000 | N/A |
 
 ## Troubleshooting

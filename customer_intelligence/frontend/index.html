@@ -373,12 +373,19 @@
 
   </div>
 
+  <script src="../../shared/rapidapi_widget.js"></script>
   <script>
     // ---- Source icon helper ----
-    function createSourceIcon(sources) {
+    function createSourceIcon(sources, cardTitle, company) {
       if (!sources || sources.length === 0) return null;
       const wrap = document.createElement('div');
       wrap.className = 'source-link-icon';
+      wrap.style.display = 'flex';
+      wrap.style.alignItems = 'center';
+
+      // RapidAPI Icon
+      const rapidIcon = window.createRapidAPIIcon(cardTitle, company, "");
+      wrap.appendChild(rapidIcon);
 
       const btn = document.createElement('button');
       btn.className = 'source-btn';
@@ -433,11 +440,12 @@
     <p>${info.final_decision.competitors[name].summary}</p>`
 
         const sources = info.sources_by_card || {}
+        const compName = name;
 
-        comp.appendChild(addSourceIcon(sentiment(info), sources.sentiment))
-        comp.appendChild(addSourceIcon(churn(info), sources.churn))
-        comp.appendChild(addSourceIcon(features(info), sources.features))
-        comp.appendChild(addSourceIcon(reviews(info), sources.reviews))
+        comp.appendChild(addSourceIcon(sentiment(info), sources.sentiment, "Sentiment", compName))
+        comp.appendChild(addSourceIcon(churn(info), sources.churn, "Churn", compName))
+        comp.appendChild(addSourceIcon(features(info), sources.features, "Features", compName))
+        comp.appendChild(addSourceIcon(reviews(info), sources.reviews, "Reviews", compName))
         comp.appendChild(rawIntelligence(info))
 
         dash.appendChild(comp)
@@ -445,9 +453,9 @@
     }
 
     // Wraps an element and attaches a source icon
-    function addSourceIcon(el, sources) {
+    function addSourceIcon(el, sources, title, company) {
       el.style.position = 'relative';
-      const icon = createSourceIcon(sources);
+      const icon = createSourceIcon(sources, title, company);
       if (icon) el.appendChild(icon);
       return el;
     }

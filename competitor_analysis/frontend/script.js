@@ -269,35 +269,40 @@ function createCompetitorSection(name, data, sourcesByCard) {
     cardsGrid.appendChild(createCard(
         '🎯 Key Moves',
         formatArrayContent(data.web_recon_summary),
-        sourcesByCard.web_recon
+        sourcesByCard.web_recon,
+        name
     ));
 
     // Social Insight Card
     cardsGrid.appendChild(createCard(
         '💬 Social Insight',
         formatArrayContent(data.social_summary),
-        sourcesByCard.social
+        sourcesByCard.social,
+        name
     ));
 
     // Hiring Insight Card
     cardsGrid.appendChild(createCard(
         '👥 Hiring Insight',
         formatArrayContent(data.hiring_summary),
-        sourcesByCard.hiring
+        sourcesByCard.hiring,
+        name
     ));
 
     // Innovation Insight Card
     cardsGrid.appendChild(createCard(
         '💡 Innovation Insight',
         formatArrayContent(data.innovation_summary),
-        sourcesByCard.patents
+        sourcesByCard.patents,
+        name
     ));
 
     // Pricing Insight Card
     cardsGrid.appendChild(createCard(
         '💰 Pricing Insight',
         formatArrayContent(data.pricing_summary),
-        sourcesByCard.pricing
+        sourcesByCard.pricing,
+        name
     ));
 
     // Pricing Risk Card
@@ -306,7 +311,8 @@ function createCompetitorSection(name, data, sourcesByCard) {
     cardsGrid.appendChild(createCard(
         '⚠️ Pricing Risk',
         `<strong>Risk Level:</strong> ${riskLevel}<br><strong>Strategy:</strong> ${strategy}`,
-        sourcesByCard.synthesis
+        sourcesByCard.synthesis,
+        name
     ));
 
     container.appendChild(cardsGrid);
@@ -343,7 +349,7 @@ function createCompetitorSection(name, data, sourcesByCard) {
 // ===========================
 // CREATE CARD
 // ===========================
-function createCard(title, content, sources) {
+function createCard(title, content, sources, competitorName) {
     const card = document.createElement('div');
     card.className = 'insight-card';
     card.style.position = 'relative';
@@ -353,10 +359,57 @@ function createCard(title, content, sources) {
         <div class="card-content">${content}</div>
     `;
 
-    const icon = createSourceIcon(sources);
-    if (icon) card.appendChild(icon);
+    // Icon row — always shown at top-right
+    const iconRow = document.createElement('div');
+    iconRow.style.cssText = 'position:absolute;top:10px;right:10px;z-index:10;display:flex;align-items:center;gap:4px;';
 
+    // ⚡ RapidAPI icon — ALWAYS present
+    const rapidIcon = window.createRapidAPIIcon(title, competitorName || '', content);
+    iconRow.appendChild(rapidIcon);
+
+    // 🔗 Source icon — only if sources exist
+    const sourceBtn = createSourceIconBtn(sources);
+    if (sourceBtn) iconRow.appendChild(sourceBtn);
+
+    card.appendChild(iconRow);
     return card;
+}
+
+// Separate source-only button (no wrapping div, used inside iconRow)
+function createSourceIconBtn(sources) {
+    if (!sources || sources.length === 0) return null;
+    const btn = document.createElement('button');
+    btn.title = 'View data sources';
+    btn.textContent = '\uD83D\uDD17';
+    btn.style.cssText = 'background:rgba(74,144,226,0.15);border:1px solid rgba(74,144,226,0.5);' +
+        'border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer;color:#4a90e2;line-height:1;';
+
+    let tip = null;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (tip) { document.body.removeChild(tip); tip = null; return; }
+        const rect = btn.getBoundingClientRect();
+        tip = document.createElement('div');
+        tip.style.cssText = 'position:fixed;min-width:200px;max-width:320px;max-height:220px;' +
+            'overflow-y:auto;background:rgba(10,14,26,0.97);' +
+            'border:1px solid rgba(74,144,226,0.4);border-radius:12px;padding:12px 14px;' +
+            'box-shadow:0 10px 40px rgba(0,0,0,0.7);z-index:9999;';
+        tip.style.right = (window.innerWidth - rect.right) + 'px';
+        tip.style.top = (rect.top - 6 + window.scrollY) + 'px';
+        tip.style.transform = 'translateY(-100%)';
+        tip.innerHTML = '<div style="font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:8px;' +
+            'text-transform:uppercase;letter-spacing:0.5px">\uD83D\uDCCE Data sources</div>' +
+            '<ul style="margin:0;padding-left:16px;list-style:disc">' +
+            sources.map(s =>
+                '<li style="margin-bottom:5px;font-size:12px">' +
+                '<a href="' + s.url + '" target="_blank" rel="noopener" ' +
+                'style="color:#4a90e2;text-decoration:none;word-break:break-all">' +
+                (s.title || s.url) + '</a></li>'
+            ).join('') + '</ul>';
+        document.body.appendChild(tip);
+    });
+    document.addEventListener('click', () => { if (tip) { document.body.removeChild(tip); tip = null; } });
+    return btn;
 }
 
 // ===========================

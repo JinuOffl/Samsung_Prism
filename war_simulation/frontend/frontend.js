@@ -1,41 +1,6 @@
 // ===========================
-// SOURCE LINK ICON HELPER
+// SOURCE LINK ICON HELPER — defined at bottom of file
 // ===========================
-function createSourceIconEl(sources) {
-    if (!sources || sources.length === 0) return null;
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:absolute;top:12px;right:14px;z-index:10;';
-
-    const btn = document.createElement('button');
-    btn.textContent = '\uD83D\uDD17';
-    btn.title = 'View data sources';
-    btn.style.cssText = 'background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);' +
-        'border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer;color:#818cf8;line-height:1;';
-
-    let tip = null;
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (tip) { tip.remove(); tip = null; return; }
-        tip = document.createElement('div');
-        tip.style.cssText = 'position:absolute;bottom:calc(100% + 6px);right:0;min-width:200px;' +
-            'max-width:320px;max-height:220px;overflow-y:auto;background:rgba(10,14,26,0.97);' +
-            'border:1px solid rgba(99,102,241,0.4);border-radius:12px;padding:12px 14px;' +
-            'box-shadow:0 10px 40px rgba(0,0,0,0.7);z-index:200;';
-        tip.innerHTML = '<div style="font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:8px;' +
-            'text-transform:uppercase;letter-spacing:0.5px">📎 Data sources</div>' +
-            '<ul style="margin:0;padding-left:16px;list-style:disc">' +
-            sources.map(s =>
-                '<li style="margin-bottom:5px;font-size:12px">' +
-                '<a href="' + s.url + '" target="_blank" rel="noopener" ' +
-                'style="color:#6366f1;text-decoration:none;word-break:break-all">' +
-                (s.title || s.url) + '</a></li>'
-            ).join('') + '</ul>';
-        wrap.appendChild(tip);
-    });
-    document.addEventListener('click', () => { if (tip) { tip.remove(); tip = null; } });
-    wrap.appendChild(btn);
-    return wrap;
-}
 
 // Check if running as Chrome extension and load data
 window.addEventListener('DOMContentLoaded', () => {
@@ -319,14 +284,64 @@ function displayResults(data) {
     resultsDiv.style.display = 'block';
     resultsDiv.scrollIntoView({ behavior: 'smooth' });
 
-    // Attach source icons using data-source-key attributes (reliable — no index dependency)
     const sources = data.sources_by_card || {};
+    const company = document.getElementById('company').value;
+
+    // ⚡ RapidAPI icon on ALL [data-source-key] sections
     resultsDiv.querySelectorAll('[data-source-key]').forEach(sec => {
         const key = sec.getAttribute('data-source-key');
-        const src = sources[key];
-        if (!src || src.length === 0) return;
         sec.style.position = 'relative';
-        const icon = createSourceIconEl(src);
-        if (icon) sec.appendChild(icon);
+
+        const iconRow = document.createElement('div');
+        iconRow.style.cssText = 'position:absolute;top:12px;right:14px;z-index:10;display:flex;align-items:center;gap:4px;';
+
+        // ⚡ always
+        const rapidBtn = window.createRapidAPIIcon(key, company, '');
+        iconRow.appendChild(rapidBtn);
+
+        // 🔗 only if sources exist for this key
+        const src = sources[key];
+        if (src && src.length > 0) {
+            const linkIcon = createSourceIconEl(src);
+            if (linkIcon) iconRow.appendChild(linkIcon);
+        }
+
+        sec.appendChild(iconRow);
     });
+}
+
+// Standalone source link icon (returns just the button, not an absolute-positioned wrapper)
+function createSourceIconEl(sources) {
+    if (!sources || sources.length === 0) return null;
+    const btn = document.createElement('button');
+    btn.textContent = '\uD83D\uDD17';
+    btn.title = 'View data sources';
+    btn.style.cssText = 'background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);' +
+        'border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer;color:#818cf8;line-height:1;';
+
+    let tip = null;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (tip) { tip.remove(); tip = null; return; }
+        tip = document.createElement('div');
+        tip.style.cssText = 'position:fixed;min-width:200px;max-width:320px;max-height:220px;overflow-y:auto;' +
+            'background:rgba(10,14,26,0.97);border:1px solid rgba(99,102,241,0.4);border-radius:12px;' +
+            'padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,0.7);z-index:9998;';
+        const rect = btn.getBoundingClientRect();
+        tip.style.top = (rect.top - 6) + 'px';
+        tip.style.right = (window.innerWidth - rect.right) + 'px';
+        tip.style.transform = 'translateY(-100%)';
+        tip.innerHTML = '<div style="font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:8px;' +
+            'text-transform:uppercase;letter-spacing:0.5px">📎 Data sources</div>' +
+            '<ul style="margin:0;padding-left:16px;list-style:disc">' +
+            sources.map(s =>
+                '<li style="margin-bottom:5px;font-size:12px">' +
+                '<a href="' + s.url + '" target="_blank" rel="noopener" ' +
+                'style="color:#6366f1;text-decoration:none;word-break:break-all">' +
+                (s.title || s.url) + '</a></li>'
+            ).join('') + '</ul>';
+        document.body.appendChild(tip);
+    });
+    document.addEventListener('click', () => { if (tip) { tip.remove(); tip = null; } });
+    return btn;
 }

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -35,13 +36,22 @@
       right: -50%;
       width: 200%;
       height: 200%;
-      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
       animation: pulse 8s ease-in-out infinite;
     }
 
     @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.5; }
-      50% { transform: scale(1.1); opacity: 0.8; }
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.5;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
     }
 
     h1 {
@@ -169,19 +179,22 @@
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
 
-    .badge.positive { 
+    .badge.positive {
       background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
       color: #fff;
     }
-    .badge.negative { 
+
+    .badge.negative {
       background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
       color: #fff;
     }
-    .badge.mixed { 
+
+    .badge.mixed {
       background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
       color: #fff;
     }
-    .badge.neutral { 
+
+    .badge.neutral {
       background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
       color: #fff;
     }
@@ -444,8 +457,13 @@
     }
 
     @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
     }
 
     .empty-state {
@@ -474,6 +492,7 @@
         flex-direction: column;
       }
     }
+
     .source-link-icon {
       position: absolute;
       bottom: 12px;
@@ -508,7 +527,7 @@
       border: 1px solid rgba(102, 126, 234, 0.4);
       border-radius: 12px;
       padding: 12px 14px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
       z-index: 200;
     }
 
@@ -549,6 +568,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <header>
@@ -621,16 +641,22 @@
       </details>
     </div>
   </div>
-
+  <script src="../../shared/rapidapi_widget.js"></script>
   <script>
     // Global storage for sources returned from API
     let sourcesData = {};
 
-    // Reusable source link icon creator
-    function createSourceIcon(cardKey, sources) {
+    // Reusable source icon creator
+    function createSourceIcon(cardKey, sources, companyName) {
       if (!sources || sources.length === 0) return null;
       const wrap = document.createElement('div');
       wrap.className = 'source-link-icon';
+      wrap.style.display = 'flex';
+      wrap.style.alignItems = 'center';
+
+      // RapidAPI Icon
+      const rapidIcon = window.createRapidAPIIcon(cardKey, companyName, "");
+      wrap.appendChild(rapidIcon);
 
       const btn = document.createElement('button');
       btn.className = 'source-btn';
@@ -649,8 +675,8 @@
         tip.className = 'source-tooltip';
         tip.innerHTML = `<div class="source-tooltip-title">📎 Data sources</div>
           <ul>${sources.map(s =>
-            `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a></li>`
-          ).join('')}</ul>`;
+          `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a></li>`
+        ).join('')}</ul>`;
         wrap.appendChild(tip);
       });
 
@@ -732,7 +758,8 @@
         if (card) {
           // Remove existing icon if re-rendering
           card.querySelector('.source-link-icon')?.remove();
-          const icon = createSourceIcon(sourceKey, sourcesData[sourceKey]);
+          const companyName = document.getElementById("companyName").textContent;
+          const icon = createSourceIcon(sourceKey, sourcesData[sourceKey], companyName);
           if (icon) card.appendChild(icon);
         }
       });
@@ -807,7 +834,7 @@
       for (const [key, value] of Object.entries(obj)) {
         html += `<div style="margin: 8px 0;">`;
         html += `<span style="color: #8b9dff; font-weight: 600;">${formatKey(key)}:</span> `;
-        
+
         if (Array.isArray(value)) {
           html += `<ul class="insight-list" style="margin-top: 4px;">`;
           value.forEach(item => html += `<li>${item}</li>`);
@@ -849,11 +876,12 @@
     }
 
     // Allow Enter key to trigger analysis
-    document.getElementById("companyInput").addEventListener("keypress", function(event) {
+    document.getElementById("companyInput").addEventListener("keypress", function (event) {
       if (event.key === "Enter") {
         analyze();
       }
     });
   </script>
 </body>
+
 </html>
